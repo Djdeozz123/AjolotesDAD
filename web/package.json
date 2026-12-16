@@ -1,0 +1,17 @@
+{
+  "name": "ajolotes-web-offline",
+  "private": true,
+  "type": "module",
+  "description": "Cliente offline del juego que se empaqueta en el APK (assets/game/index.html). Solo hace falta para regenerar ese archivo; el APK ya lo trae hecho.",
+  "scripts": {
+    "build": "bun ./build-web.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "bun-plugin-tailwind": "^0.1.2",
+    "tailwindcss": "4.1.13"
+  }
+}

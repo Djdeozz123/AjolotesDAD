@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.djdeozz.ajolotes'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.djdeozz.ajolotes"
+        // Galaxy A10 y gama baja en general: Android 8.0 en adelante.
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Sin dependencias: solo el WebView del sistema. Nada que descargar
+// más allá del plugin de Android, y el APK no pide permiso de internet.
+dependencies {
+}
+
+// Los textos del juego llevan acentos: compilar siempre en UTF-8.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

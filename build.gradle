@@ -1,0 +1,6 @@
+// Mismas versiones que MkMusic (ya probadas en GitHub Actions):
+// Gradle 8.7 (workflow), AGP 8.5.2, JDK 17.
+// La app es Java simple sin dependencias: no hace falta Kotlin.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pantalla completa sin barra de título ni bordes: el juego
+         ocupa todo el teléfono, como en horizontal en el Space. -->
+    <style name="Theme.Ajolotes" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#1B2340</item>
+        <item name="android:navigationBarColor">#1B2340</item>
+        <item name="android:statusBarColor">#1B2340</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>
