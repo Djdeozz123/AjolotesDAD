@@ -47,3 +47,17 @@ dependencies {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// En CI los iconos se reconstruyen desde .png.b64 dentro de res/; el
+// resource merger de AGP rechaza archivos .b64, así que se borran tras
+// reconstruir el .png. Solo en CI: en local los .b64 son la fuente que
+// se sube al repo.
+tasks.register('deleteIconB64') {
+    onlyIf { System.getenv('CI') != null }
+    doLast {
+        fileTree(dir: 'src/main/res', include: '**/*.png.b64').each { f ->
+            if (new File(f.path - '.b64').exists()) f.delete()
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'deleteIconB64' }
