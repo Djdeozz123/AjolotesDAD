@@ -7,20 +7,27 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.util.Log;
+import android.view.Gravity;
+import android.webkit.ConsoleMessage;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
 
-import java.time.Instant;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 
 /**
  * Ajolotes de Deozz y Danthe — APK offline.
@@ -38,6 +45,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private long lastBackAt = 0;
+    private boolean rendererRecreated = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -48,6 +56,21 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemBars();
 
+        try {
+            crearWebView(savedInstanceState);
+        } catch (Throwable t) {
+            // WebView ausente/deshabilitado o roto (pasa en gama baja si
+            // se deshabilitó Android System WebView): en vez de cerrarse
+            // sin decir nada, se muestra el error y cómo arreglarlo.
+            Log.e("Ajolotes", "No se pudo crear el WebView", t);
+            mostrarError("No se pudo abrir el juego en este teléfono.\n\n"
+                    + "Actualiza «Android System WebView» en Play Store y vuelve a intentarlo.\n\n"
+                    + "Detalle: " + t);
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void crearWebView(Bundle savedInstanceState) {
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#1B2340"));
         setContentView(webView);
@@ -70,6 +93,15 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        settings.setTextZoom(100);
+        // Sin red no hay navegación segura que revisar; y el renderer
+        // con prioridad importante para que Android no lo mate en
+        // gama baja mientras se juega (eso cerraba la app).
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(false);
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
+        }
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         // Gama baja (Galaxy A10): sin capas extra ni scrollbars.
         webView.setScrollbarFadingEnabled(true);
         webView.setVerticalScrollBarEnabled(false);
@@ -78,7 +110,13 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new SaveBridge(this), "AjoloteSave");
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage msg) {
+                Log.d("AjolotesWeb", msg.message() + " (" + msg.sourceId() + ":" + msg.lineNumber() + ")");
+                return true;
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -86,6 +124,40 @@ public class MainActivity extends Activity {
                 // propio asset se ignora (no hay internet que abrir).
                 String url = request.getUrl() == null ? "" : request.getUrl().toString();
                 return !url.startsWith("file:///android_asset/");
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && request.isForMainFrame()) {
+                    mostrarError("No se pudo cargar el juego.\n\nDetalle: "
+                            + (error == null ? "desconocido" : error.getDescription()));
+                }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // El proceso que dibuja el WebView murió (memoria/GPU en
+                // gama baja). Sin esto Android cierra la app entera.
+                // Se recrea una vez; si vuelve a morir, error visible.
+                Log.e("Ajolotes", "Renderer del WebView terminado, didCrash="
+                        + (detail != null && detail.didCrash()));
+                if (webView != null) {
+                    try { webView.destroy(); } catch (Throwable ignored) { }
+                    webView = null;
+                }
+                if (!rendererRecreated) {
+                    rendererRecreated = true;
+                    try {
+                        crearWebView(null);
+                        return true;
+                    } catch (Throwable t) {
+                        Log.e("Ajolotes", "No se pudo recrear el WebView", t);
+                    }
+                }
+                mostrarError("El juego se quedó sin memoria en este teléfono.\n\n"
+                        + "Cierra otras apps y vuelve a abrirlo. Tu partida guardada no se pierde.");
+                return true;
             }
         });
 
@@ -98,22 +170,51 @@ public class MainActivity extends Activity {
 
     /** Inmersivo pegajoso: sin barra de estado ni de navegación. */
     private void hideSystemBars() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            WindowInsetsController controller = getWindow().getInsetsController();
-            if (controller != null) {
-                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-                controller.setSystemBarsBehavior(
-                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                // Clase aparte: en Android 9/10 ni se carga, así el
+                // verificador de ART no tropieza con WindowInsetsController.
+                Api30Bars.hide(getWindow());
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
             }
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        } catch (Throwable ignored) {
+            // Ocultar barras jamás debe tumbar el arranque.
         }
+    }
+
+    /** Solo se carga en Android 11+ (API 30). */
+    private static class Api30Bars {
+        static void hide(android.view.Window window) {
+            android.view.WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.hide(android.view.WindowInsets.Type.statusBars()
+                        | android.view.WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(
+                        android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        }
+    }
+
+    /** Pantalla de error visible en vez de cerrarse sin explicación. */
+    private void mostrarError(String mensaje) {
+        try {
+            TextView tv = new TextView(this);
+            tv.setText("Ajolotes de Deozz y Danthe\n\n" + mensaje);
+            tv.setTextColor(Color.WHITE);
+            tv.setTextSize(17);
+            tv.setGravity(Gravity.CENTER);
+            int pad = (int) (24 * getResources().getDisplayMetrics().density);
+            tv.setPadding(pad, pad, pad, pad);
+            tv.setBackgroundColor(Color.parseColor("#1B2340"));
+            setContentView(tv);
+        } catch (Throwable ignored) { }
     }
 
     @Override
@@ -217,7 +318,9 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "";
             }
-            String updatedAt = Instant.now().toString();
+            SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
+            fmt.setTimeZone(TimeZone.getTimeZone("UTC"));
+            String updatedAt = fmt.format(new Date());
             boolean ok = prefs.edit()
                     .putString(KEY_STATE, state)
                     .putString(KEY_UPDATED_AT, updatedAt)

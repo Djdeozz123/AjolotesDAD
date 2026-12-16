@@ -18,7 +18,7 @@ export function OneScreen({
   return (
     <div
       className="mx-auto flex w-full flex-col overflow-hidden"
-      style={{ height: "100dvh", maxWidth }}
+      style={{ height: "100%", maxWidth }}
     >
       {children}
     </div>
