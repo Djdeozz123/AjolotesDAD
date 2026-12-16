@@ -25,6 +25,17 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    // Los iconos viajan como .png.b64 (la subida solo admite texto) y el
+    // workflow los reconstruye a .png antes de compilar. Los .b64 no son
+    // recursos válidos: se excluyen para que AAPT no los procese.
+    sourceSets {
+        main {
+            res {
+                exclude '**/*.png.b64'
+            }
+        }
+    }
 }
 
 // Sin dependencias: solo el WebView del sistema. Nada que descargar
