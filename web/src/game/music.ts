@@ -6,7 +6,7 @@
 // la armonía rota y se sustituye, el registro sube/baja, y la
 // densidad (arpegio, bajo, rellenos) cambia cada ciclo. Nada de un
 // loop corto repetido. Respeta el ajuste de sonido del juego.
-export type MusicContext = "pueblo-dia" | "pueblo-noche" | "interior" | "duelo" | "tienda";
+export type MusicContext = "pueblo-dia" | "pueblo-noche" | "interior" | "duelo" | "tienda" | "ciudad-dia" | "ciudad-noche";
 
 type Note = number | null; // MIDI o silencio
 interface Track {
@@ -74,6 +74,28 @@ const TRACKS: Record<MusicContext, Track> = {
       [74, null, null, 71, 67, null, 71, null, 76, null, 72, null, 69, null, null, null, 72, null, 74, null, 79, null, 76, 74, 71, null, 67, null, null, null, null, null],
       [67, 71, null, 74, null, 71, null, 67, 72, null, 76, null, 79, null, 76, null, 69, null, 72, null, 76, null, 74, 71, 67, null, null, null, null, null, null, null],
       [79, null, 76, null, 74, null, 71, null, 72, null, 76, null, 74, null, null, null, 71, null, 74, null, 79, null, 76, 74, 71, null, 67, null, 71, null, 67, null],
+    ],
+  },
+  // Ciudad de día: más movida, con bajo caminando como tráfico alegre.
+  "ciudad-dia": {
+    bpm: 124, wave: "triangle", bassWave: "triangle", volume: 0.15, arp: true, bassSteps: [0, 2, 4, 6],
+    chords: [[43, 55, 59, 62], [45, 57, 60, 64], [41, 53, 57, 60], [50, 62, 66, 69]],
+    phrases: [
+      [74, null, 79, null, 76, 74, 71, null, 72, null, 76, null, 79, null, null, null, 81, null, 79, 76, 74, null, 71, 74, 76, null, null, null, 74, null, null, null],
+      [79, 76, null, 74, 71, null, 74, null, 76, null, 79, null, 81, 79, 76, null, 74, null, 71, null, 72, 74, 76, null, 74, null, null, null, 71, null, null, null],
+      [71, 74, 76, null, 79, null, 81, null, 79, 76, 74, null, 76, null, null, null, 74, null, 79, null, 76, null, 71, null, 72, null, 74, 76, 74, null, null, null],
+      [81, null, 79, 76, 79, null, 74, null, 76, null, 71, null, 74, null, null, null, 79, null, 84, null, 81, 79, 76, 74, 76, null, 74, null, 71, null, null, null],
+    ],
+  },
+  // Ciudad de noche: neón y farolas, menor con pulso suave.
+  "ciudad-noche": {
+    bpm: 96, wave: "sine", bassWave: "triangle", volume: 0.14, arp: true, bassSteps: [0, 3, 4, 6],
+    chords: [[40, 52, 55, 59], [38, 50, 53, 57], [41, 53, 57, 60], [43, 55, 59, 62]],
+    phrases: [
+      [76, null, null, 74, 71, null, 74, null, 76, null, null, null, 79, null, 76, null, 74, null, 71, null, 67, null, 71, null, 74, null, null, null, null, null, null, null],
+      [71, null, 74, null, 76, null, null, 79, 76, null, 74, null, 71, null, null, null, 67, null, 71, null, 74, null, 71, null, 64, null, null, null, 67, null, null, null],
+      [76, 74, null, 71, null, 74, null, 76, 79, null, 76, null, 74, null, 71, null, 74, null, null, 71, 67, null, 71, null, 74, null, 76, null, null, null, null, null],
+      [79, null, null, 76, 74, null, 71, null, 74, null, 76, null, null, null, 71, null, 67, null, 64, null, 67, null, 71, null, 74, null, 71, null, null, null, null, null],
     ],
   },
 };

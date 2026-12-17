@@ -9,6 +9,58 @@ export const BUILDINGS: Building[] = [
   { id: "ajolotario", name: "Ajolotario", sign: "🌊", x: 33, y: 12, w: 9, h: 6, wall: "#e0f7f4", roof: "#00a896", trim: "#ff8fb3" },
 ];
 export const LAKE = { x: 32, y: 21, w: 12, h: 9 };
+
+// ---------- Ciudad Ajolotepec ----------
+// Segundo mapa exterior, más extenso que el pueblo (56x38): avenidas,
+// parque central con kiosco, callejón y tiendas mexicanas entrando por
+// su puerta como en el pueblo. Se llega en camión (pantalla de carga).
+export const CITY_W = 56, CITY_H = 38;
+export const CITY_BUILDINGS: Building[] = [
+  { id: "oxxo", name: "OXXO", sign: "🏪", x: 3, y: 3, w: 8, h: 5, wall: "#fff6e0", roof: "#e63946", trim: "#ffd23f" },
+  { id: "seven", name: "7-Eleven", sign: "🏪", x: 14, y: 3, w: 8, h: 5, wall: "#ffffff", roof: "#1a8a4a", trim: "#fb8500" },
+  { id: "3b", name: "Tiendas 3B", sign: "🛒", x: 25, y: 3, w: 8, h: 5, wall: "#fff1f2", roof: "#c22e42", trim: "#e63946" },
+  { id: "aurrera", name: "Bodega Aurrerá", sign: "🛒", x: 36, y: 3, w: 11, h: 6, wall: "#eaf7e0", roof: "#1a8a4a", trim: "#ffd23f" },
+  { id: "metro", name: "Estación Metro", sign: "🚇", x: 3, y: 13, w: 9, h: 5, wall: "#fff0e0", roof: "#fb8500", trim: "#263238" },
+  { id: "maquinitas", name: "Maquinitas", sign: "🕹️", x: 15, y: 13, w: 8, h: 5, wall: "#efe6ff", roof: "#7b2ff7", trim: "#ff4d8d" },
+  { id: "tacos", name: "Tacos El Faro", sign: "🌮", x: 26, y: 13, w: 8, h: 5, wall: "#fff6e0", roof: "#e07b39", trim: "#1a8a4a" },
+  { id: "arena-ciudad", name: "Arena Ciudad", sign: "⚔️", x: 37, y: 13, w: 11, h: 6, wall: "#e6e0ff", roof: "#472a85", trim: "#ffc93c" },
+];
+export const ALL_BUILDINGS: Building[] = [...BUILDINGS, ...CITY_BUILDINGS];
+export function outdoorBuildings(map: string): Building[] {
+  return map === "ciudad" ? CITY_BUILDINGS : BUILDINGS;
+}
+export function isOutdoor(map: string): boolean { return map === "pueblo" || map === "ciudad"; }
+export function buildingHomeMap(id: string): string {
+  return CITY_BUILDINGS.some((b) => b.id === id) ? "ciudad" : "pueblo";
+}
+// Paradas del camión que une pueblo y ciudad (interacción con A).
+export const BUS_STOPS: Record<string, { x: number; y: number }> = {
+  pueblo: { x: 24, y: 30.1 },
+  ciudad: { x: 6, y: 31.4 },
+};
+export const CITY_TREES: Array<[number, number]> = [
+  [1.8, 1.8], [23.5, 1.8], [50, 2], [53, 9], [1.8, 22], [9, 24], [13, 27],
+  [19, 25], [37, 25], [43, 27], [52, 24], [20, 30.5], [36, 30.5], [50, 30],
+  [2, 36], [18, 36], [44, 36], [53, 35],
+];
+export const CITY_LAMPS: Array<[number, number]> = [
+  [8, 9.4], [19, 9.4], [30, 9.4], [42, 9.4], [8, 19.4], [20, 19.4], [31, 19.4],
+  [43, 19.4], [22, 24.5], [34, 24.5], [22, 30], [34, 30], [10, 32.4], [28, 32.4], [46, 32.4],
+];
+// Coches estacionados, bancas del parque y contenedor del callejón.
+export const CITY_PROPS: Array<{ x: number; y: number; w: number; h: number; kind: string; color?: string }> = [
+  { x: 17.5, y: 10.25, w: 2.7, h: 1.1, kind: "car", color: "#e63946" },
+  { x: 42, y: 10.25, w: 2.7, h: 1.1, kind: "car", color: "#3fa7ff" },
+  { x: 5.5, y: 20.25, w: 2.7, h: 1.1, kind: "car", color: "#ffd23f" },
+  { x: 46, y: 20.25, w: 2.7, h: 1.1, kind: "car", color: "#3ecf6f" },
+  { x: 24, y: 33.35, w: 2.7, h: 1.1, kind: "car", color: "#ff8fb3" },
+  { x: 23.2, y: 25.4, w: 1.6, h: 0.55, kind: "bench" },
+  { x: 31.2, y: 25.4, w: 1.6, h: 0.55, kind: "bench" },
+  { x: 23.2, y: 29.2, w: 1.6, h: 0.55, kind: "bench" },
+  { x: 31.2, y: 29.2, w: 1.6, h: 0.55, kind: "bench" },
+  { x: 50.6, y: 10.6, w: 1.8, h: 1, kind: "dumpster" },
+];
+export const CITY_KIOSK = { x: 28, y: 27.4 };
 export const TREES: Array<[number, number]> = [
   [2, 2], [12.5, 2], [24.5, 2], [38, 2], [43, 4], [2, 11], [14, 11], [25, 11], [30.5, 11],
   [2, 21], [15, 22], [17, 26], [4, 26], [10, 28], [24, 27], [28, 23], [43, 19], [20, 29], [13, 14],
@@ -89,6 +141,87 @@ export const INTERIORS: Record<string, Interior> = {
       { x: 4, y: 10.6, w: 3, h: 1.1, kind: "sofa" }, { x: 13, y: 10.6, w: 3, h: 1.1, kind: "sofa" },
     ], npcs: [],
     zones: [{ id: "tank", x: 4, y: 4.6, label: "Ver los ajolotes" }, { id: "pond", x: 10, y: 9.8, label: "Estanque central" }] },
+  // ---------- Interiores de Ciudad Ajolotepec ----------
+  oxxo: { id: "oxxo", name: "OXXO", w: 18, h: 12, floor: "#f2f2f2", floor2: "#e2e2e2", wall: "#fff6e0",
+    furniture: [
+      { x: 2, y: 2.6, w: 6, h: 1.5, kind: "counter", label: "Caja" },
+      { x: 9.5, y: 1.4, w: 7, h: 1.6, kind: "fridge", label: "Refrescos" },
+      { x: 2, y: 5.6, w: 4.6, h: 1.3, kind: "gondola", label: "Botanas" },
+      { x: 8.2, y: 5.6, w: 4.6, h: 1.3, kind: "gondola", label: "Dulces" },
+      { x: 2, y: 8.6, w: 4.6, h: 1.3, kind: "gondola", label: "Pan" },
+      { x: 14.6, y: 5.4, w: 1.6, h: 4, kind: "shelf" },
+      { x: 11.4, y: 8.6, w: 2.6, h: 1.4, kind: "table" },
+    ], npcs: [{ id: "cajera-oxxo", name: "Cajera Brenda", x: 5, y: 2.55, color: "#e63946", hat: "#ffd23f" }],
+    zones: [{ id: "shop-oxxo", x: 5, y: 4.7, label: "Hablar con la cajera" }, { id: "fridge", x: 13, y: 3.8, label: "Ver los refrescos" }] },
+  seven: { id: "seven", name: "7-Eleven", w: 18, h: 12, floor: "#eef7ee", floor2: "#dcefe0", wall: "#ffffff",
+    furniture: [
+      { x: 2, y: 2.6, w: 6, h: 1.5, kind: "counter", label: "Caja" },
+      { x: 9.5, y: 1.4, w: 7, h: 1.6, kind: "fridge", label: "Bebidas" },
+      { x: 2, y: 5.6, w: 4.6, h: 1.3, kind: "gondola", label: "Sándwiches" },
+      { x: 8.2, y: 5.6, w: 4.6, h: 1.3, kind: "gondola", label: "Café" },
+      { x: 2, y: 8.6, w: 4.6, h: 1.3, kind: "gondola", label: "Galletas" },
+      { x: 14.6, y: 5.4, w: 1.6, h: 4, kind: "shelf" },
+      { x: 11.4, y: 8.6, w: 2.6, h: 1.4, kind: "table" },
+    ], npcs: [{ id: "cajero-seven", name: "Cajero Diego", x: 5, y: 2.55, color: "#1a8a4a", hat: "#fb8500" }],
+    zones: [{ id: "shop-seven", x: 5, y: 4.7, label: "Hablar con el cajero" }, { id: "fridge", x: 13, y: 3.8, label: "Ver las bebidas" }] },
+  "3b": { id: "3b", name: "Tiendas 3B", w: 18, h: 12, floor: "#f7ecec", floor2: "#eedcdc", wall: "#fff1f2",
+    furniture: [
+      { x: 2, y: 2.6, w: 6, h: 1.5, kind: "counter", label: "Caja" },
+      { x: 9.5, y: 1.4, w: 7, h: 1.6, kind: "gondola", label: "Despensa" },
+      { x: 2, y: 5.6, w: 4.6, h: 1.3, kind: "gondola", label: "Barato" },
+      { x: 8.2, y: 5.6, w: 4.6, h: 1.3, kind: "gondola", label: "Bueno" },
+      { x: 2, y: 8.6, w: 4.6, h: 1.3, kind: "gondola", label: "Bonito" },
+      { x: 14.6, y: 5.4, w: 1.6, h: 4, kind: "shelf" },
+    ], npcs: [{ id: "lety", name: "Doña Lety", x: 5, y: 2.55, color: "#c22e42", hat: "#ffffff" }],
+    zones: [{ id: "shop-3b", x: 5, y: 4.7, label: "Hablar con Doña Lety" }, { id: "gondola", x: 10.5, y: 7.5, label: "Ver las ofertas" }] },
+  aurrera: { id: "aurrera", name: "Bodega Aurrerá", w: 22, h: 13, floor: "#eef7e6", floor2: "#dceccb", wall: "#eaf7e0",
+    furniture: [
+      { x: 2, y: 2.6, w: 7, h: 1.5, kind: "counter", label: "Cajas" },
+      { x: 11, y: 1.4, w: 9, h: 1.6, kind: "fridge", label: "Congelados" },
+      { x: 2, y: 5.8, w: 5.4, h: 1.3, kind: "gondola", label: "Abarrotes" },
+      { x: 8.8, y: 5.8, w: 5.4, h: 1.3, kind: "gondola", label: "Ofertas" },
+      { x: 15.6, y: 5.8, w: 5.4, h: 1.3, kind: "gondola", label: "Hogar" },
+      { x: 2, y: 9, w: 5.4, h: 1.3, kind: "gondola", label: "Frutas" },
+      { x: 15.6, y: 9, w: 5.4, h: 1.3, kind: "gondola", label: "Juguetes" },
+    ], npcs: [{ id: "aurelio", name: "Don Aurelio", x: 5.5, y: 2.55, color: "#1a8a4a", hat: "#ffd23f" }],
+    zones: [{ id: "shop-aurrera", x: 5.5, y: 4.7, label: "Hablar con Don Aurelio" }, { id: "gondola", x: 11.5, y: 7.7, label: "Ver las ofertas" }] },
+  metro: { id: "metro", name: "Estación Metro", w: 22, h: 13, floor: "#e8e2d8", floor2: "#d8d0c2", wall: "#fff0e0",
+    furniture: [
+      { x: 1.5, y: 1.6, w: 13, h: 2.6, kind: "train", label: "Tren" },
+      { x: 16, y: 2.4, w: 4.6, h: 1.5, kind: "counter", label: "Taquilla" },
+      { x: 2, y: 6.2, w: 3.4, h: 1.1, kind: "sofa" }, { x: 7, y: 6.2, w: 3.4, h: 1.1, kind: "sofa" },
+      { x: 16.4, y: 6.2, w: 1.4, h: 4, kind: "poster" },
+      { x: 3, y: 9.6, w: 4, h: 1.2, kind: "gondola", label: "Puesto" },
+    ], npcs: [{ id: "taquillera", name: "Taquillera Marta", x: 18.3, y: 2.35, color: "#fb8500", hat: "#263238" }],
+    zones: [{ id: "tren", x: 8, y: 5.2, label: "Subir al tren (al pueblo)" }, { id: "taquilla", x: 18.3, y: 4.6, label: "Hablar con la taquillera" }, { id: "anden", x: 13.8, y: 5.2, label: "Mirar el andén" }] },
+  maquinitas: { id: "maquinitas", name: "Maquinitas", w: 18, h: 12, floor: "#2c2340", floor2: "#241b36", wall: "#efe6ff",
+    furniture: [
+      { x: 1.4, y: 1.6, w: 2.2, h: 2.4, kind: "arcade", label: "Peleas" },
+      { x: 4.6, y: 1.6, w: 2.2, h: 2.4, kind: "arcade", label: "Carreras" },
+      { x: 7.8, y: 1.6, w: 2.2, h: 2.4, kind: "arcade", label: "Ajolotes" },
+      { x: 1.4, y: 6, w: 2.2, h: 2.4, kind: "arcade", label: "Naves" },
+      { x: 4.6, y: 6, w: 2.2, h: 2.4, kind: "arcade", label: "Fútbol" },
+      { x: 12.6, y: 2.6, w: 4, h: 1.5, kind: "counter", label: "Fichas" },
+      { x: 12.6, y: 7, w: 3, h: 1.6, kind: "table" },
+    ], npcs: [{ id: "chicles", name: "El Chicles", x: 14.6, y: 2.55, color: "#7b2ff7", hat: "#ff4d8d" }],
+    zones: [{ id: "arcade", x: 8.9, y: 4.9, label: "Jugar una maquinita (20🪙)" }, { id: "fichas", x: 14.6, y: 4.8, label: "Hablar con El Chicles" }] },
+  tacos: { id: "tacos", name: "Tacos El Faro", w: 18, h: 12, floor: "#f7e8d0", floor2: "#edd9b8", wall: "#fff6e0",
+    furniture: [
+      { x: 8.6, y: 2.4, w: 7.4, h: 1.7, kind: "counter", label: "Plancha" },
+      { x: 1.6, y: 1.8, w: 2.4, h: 2.6, kind: "trompo", label: "Al pastor" },
+      { x: 2, y: 6.2, w: 3, h: 1.6, kind: "table" }, { x: 7.5, y: 6.2, w: 3, h: 1.6, kind: "table" },
+      { x: 13, y: 6.2, w: 3, h: 1.6, kind: "table" },
+      { x: 4.6, y: 9.4, w: 3, h: 1.4, kind: "table" }, { x: 10.4, y: 9.4, w: 3, h: 1.4, kind: "table" },
+    ], npcs: [{ id: "pili", name: "Mesera Pili", x: 12.3, y: 2.35, color: "#e07b39", hat: "#1a8a4a" }],
+    zones: [{ id: "shop-tacos", x: 12.3, y: 4.9, label: "Pedir tacos" }, { id: "trompo", x: 2.8, y: 5.3, label: "Ver el trompo" }] },
+  "arena-ciudad": { id: "arena-ciudad", name: "Arena Ciudad", w: 20, h: 13, floor: "#e6e0ff", floor2: "#cfc4f5", wall: "#efeaff",
+    furniture: [
+      { x: 6, y: 4.6, w: 8, h: 4.4, kind: "arena" },
+      { x: 1.2, y: 1.9, w: 4, h: 1.2, kind: "counter" }, { x: 14.8, y: 1.9, w: 4, h: 1.2, kind: "trophy" },
+      { x: 1.2, y: 5, w: 1.4, h: 5, kind: "shelf" }, { x: 17.4, y: 5, w: 1.4, h: 5, kind: "shelf" },
+      { x: 4, y: 10.2, w: 3, h: 1.2, kind: "sofa" }, { x: 13, y: 10.2, w: 3, h: 1.2, kind: "sofa" },
+    ], npcs: [{ id: "regina", name: "Recepcionista Regina", x: 3.2, y: 1.95, color: "#7b2ff7", hat: "#ffc93c" }],
+    zones: [{ id: "recepcion-ciudad", x: 3.2, y: 3.75, label: "Hablar con Regina" }, { id: "arena-ciudad", x: 10, y: 9.6, label: "Arena de la ciudad" }, { id: "trophy", x: 16.8, y: 3.75, label: "Vitrina de trofeos" }] },
 };
 
 export function doorOf(b: Building): { x: number; y: number } { return { x: b.x + b.w / 2, y: b.y + b.h + 0.35 }; }
@@ -111,6 +244,21 @@ export function collides(map: string, x: number, y: number): boolean {
     }
     if (x > 15.6 - r && x < 19.8 + r && y > 24.6 - r && y < 25.55 + r) return true; // letrero
     if (x > 3 && x < 16 && y > 28.6 - r && y < 29.05 + r) return true; // cerca
+    { const dx = x - (BUS_STOPS.pueblo?.x ?? 24), dy = y - ((BUS_STOPS.pueblo?.y ?? 30.1) - 0.55); if (dx * dx + dy * dy < 0.16) return true; } // poste de la parada
+    return false;
+  }
+  if (map === "ciudad") {
+    if (x < 0.6 || y < 0.6 || x > CITY_W - 0.6 || y > CITY_H - 0.6) return true;
+    for (const b of CITY_BUILDINGS) {
+      if (x > b.x - r && x < b.x + b.w + r && y > b.y - 0.4 && y < b.y + b.h + r) return true;
+    }
+    for (const [tx, ty] of CITY_TREES) { const dx = x - tx, dy = y - ty; if (dx * dx + dy * dy < 0.3025) return true; }
+    for (const [lx, ly] of CITY_LAMPS) { const dx = x - lx, dy = y - ly; if (dx * dx + dy * dy < 0.09) return true; }
+    { const dx = x - CITY_KIOSK.x, dy = y - CITY_KIOSK.y; if (dx * dx + dy * dy < 1.69) return true; }
+    for (const p of CITY_PROPS) {
+      if (x > p.x - r && x < p.x + p.w + r && y > p.y - r && y < p.y + p.h + r) return true;
+    }
+    { const dx = x - (BUS_STOPS.ciudad?.x ?? 6), dy = y - ((BUS_STOPS.ciudad?.y ?? 31.4) - 0.55); if (dx * dx + dy * dy < 0.16) return true; }
     return false;
   }
   const inter = INTERIORS[map];
@@ -214,6 +362,56 @@ export const LOOKS: Record<string, Appearance> = {
     outfit: "camisa", shirt: "#2b6cff", pants: "#263238", shoes: "#b91c2e", scarf: "#ffc93c", glasses: true },
   marchanta: { skin: "#8a5a38", hair: "#1a1210", hairStyle: "trenzas", hatStyle: "panuelo", hat: "#e63946", accent: "#ffd23f",
     outfit: "vestido", shirt: "#fb8500", pants: "#fb8500", shoes: "#5f421a", apron: "#fff8ec", earrings: true },
+  // Ciudad Ajolotepec: rivales, tenderos y vecinos (look propio cada uno)
+  kevin: { skin: "#d99a63", hair: "#14100e", hairStyle: "puntas", hatStyle: "gorra", hat: "#e63946", accent: "#ffd23f",
+    outfit: "playera", shirt: "#e63946", pants: "#263238", shoes: "#f4f6f8", shorts: true },
+  fernanda: { skin: "#f0c297", hair: "#b91c2e", hairStyle: "largo", hatStyle: "ninguno", hat: "#ff4d8d", accent: "#2b6cff",
+    outfit: "sudadera", shirt: "#ff4d8d", pants: "#263238", shoes: "#f4f6f8", headphones: true, earrings: true },
+  chava: { skin: "#a06a42", hair: "#c9c9c9", hairStyle: "calvo", hatStyle: "gorro", hat: "#ffffff", accent: "#e63946",
+    outfit: "camisa", shirt: "#ffffff", pants: "#37474f", shoes: "#263238", apron: "#e63946", beard: "bigote" },
+  rodrigo: { skin: "#8a5a38", hair: "#14100e", hairStyle: "corto", hatStyle: "gorra", hat: "#263238", accent: "#fb8500",
+    outfit: "chaleco", shirt: "#fb8500", pants: "#263238", shoes: "#14181c", glasses: true, beard: "barba" },
+  camila: { skin: "#e2a878", hair: "#241610", hairStyle: "trenzas", hatStyle: "diadema", hat: "#ffd23f", accent: "#00b4a2",
+    outfit: "chaleco", shirt: "#00b4a2", pants: "#263238", shoes: "#ffd23f", earrings: true },
+  valentina: { skin: "#b97a4e", hair: "#1a1210", hairStyle: "largo", hatStyle: "diadema", hat: "#ffc93c", accent: "#ffc93c",
+    outfit: "sudadera", shirt: "#7b2ff7", pants: "#f4f6f8", shoes: "#ffc93c", earrings: true, flower: "#ffc93c" },
+  "cajera-oxxo": { skin: "#e8b98a", hair: "#5a3a1e", hairStyle: "chongo", hatStyle: "gorra", hat: "#e63946", accent: "#ffd23f",
+    outfit: "playera", shirt: "#e63946", pants: "#263238", shoes: "#f4f6f8", earrings: true },
+  "cajero-seven": { skin: "#c98a5e", hair: "#14100e", hairStyle: "corto", hatStyle: "gorra", hat: "#1a8a4a", accent: "#fb8500",
+    outfit: "playera", shirt: "#1a8a4a", pants: "#37474f", shoes: "#f4f6f8" },
+  lety: { skin: "#d99a63", hair: "#8a8a8a", hairStyle: "chongo", hatStyle: "ninguno", hat: "#c22e42", accent: "#ffffff",
+    outfit: "vestido", shirt: "#c22e42", pants: "#c22e42", shoes: "#5f421a", apron: "#fff8ec", glasses: true },
+  aurelio: { skin: "#a06a42", hair: "#6b4a35", hairStyle: "corto", hatStyle: "ninguno", hat: "#1a8a4a", accent: "#ffd23f",
+    outfit: "camisa", shirt: "#1a8a4a", pants: "#37474f", shoes: "#263238", apron: "#ffd23f", beard: "bigote" },
+  taquillera: { skin: "#e2a878", hair: "#241610", hairStyle: "largo", hatStyle: "boina", hat: "#fb8500", accent: "#263238",
+    outfit: "camisa", shirt: "#fb8500", pants: "#263238", shoes: "#b91c2e", scarf: "#fff3d6", glasses: true },
+  chicles: { skin: "#d99a63", hair: "#2456a6", hairStyle: "puntas", hatStyle: "gorra-atras", hat: "#ff4d8d", accent: "#ffd23f",
+    outfit: "playera", shirt: "#7b2ff7", pants: "#263238", shoes: "#f4f6f8", shorts: true, headphones: true },
+  pili: { skin: "#f0c297", hair: "#8a5a26", hairStyle: "trenzas", hatStyle: "panuelo", hat: "#1a8a4a", accent: "#ffffff",
+    outfit: "vestido", shirt: "#e07b39", pants: "#e07b39", shoes: "#5f421a", apron: "#fff8ec", freckles: true },
+  regina: { skin: "#8a5a38", hair: "#1a1210", hairStyle: "rizado", hatStyle: "diadema", hat: "#ffc93c", accent: "#7b2ff7",
+    outfit: "camisa", shirt: "#7b2ff7", pants: "#263238", shoes: "#ffc93c", earrings: true, glasses: true },
+  // Vecinos de la ciudad (c1..c10, ver App.tsx)
+  c1: { skin: "#e8b98a", hair: "#5a3a1e", hairStyle: "largo", hatStyle: "ninguno", hat: "#ff8fb3", accent: "#ffffff",
+    outfit: "vestido", shirt: "#ff6b9d", pants: "#ff6b9d", shoes: "#b91c2e", earrings: true },
+  c2: { skin: "#c98a5e", hair: "#14100e", hairStyle: "rizado", hatStyle: "gorra", hat: "#2b6cff", accent: "#ffffff",
+    outfit: "playera", shirt: "#3fa7ff", pants: "#263238", shoes: "#f4f6f8", backpack: "#e63946" },
+  c3: { skin: "#a06a42", hair: "#d9d9d9", hairStyle: "calvo", hatStyle: "sombrero", hat: "#8a5a3b", accent: "#ffd23f",
+    outfit: "camisa", shirt: "#7a9e43", pants: "#5a4632", shoes: "#3e2a1a", beard: "barba", glasses: true },
+  c4: { skin: "#f0c297", hair: "#b8862e", hairStyle: "chongo", hatStyle: "ninguno", hat: "#3ecf6f", accent: "#ffffff",
+    outfit: "sudadera", shirt: "#3ecf6f", pants: "#472a85", shoes: "#f4f6f8", freckles: true },
+  c5: { skin: "#8a5a38", hair: "#14100e", hairStyle: "corto", hatStyle: "ninguno", hat: "#fb8500", accent: "#ffffff",
+    outfit: "chaleco", shirt: "#fb8500", pants: "#37474f", shoes: "#263238", apron: "#fff8ec", beard: "bigote" },
+  c6: { skin: "#e2a878", hair: "#241610", hairStyle: "trenzas", hatStyle: "panuelo", hat: "#b45cff", accent: "#ffffff",
+    outfit: "vestido", shirt: "#b45cff", pants: "#b45cff", shoes: "#472a85", earrings: true, flower: "#ffd23f" },
+  c7: { skin: "#d99a63", hair: "#33241a", hairStyle: "corto", hatStyle: "gorra-atras", hat: "#263238", accent: "#3ecf6f",
+    outfit: "playera", shirt: "#263238", pants: "#546e7a", shoes: "#3ecf6f", shorts: true, headphones: true },
+  c8: { skin: "#b97a4e", hair: "#6b4a35", hairStyle: "chongo", hatStyle: "ninguno", hat: "#3fa7ff", accent: "#ffffff",
+    outfit: "camisa", shirt: "#3fa7ff", pants: "#263238", shoes: "#b91c2e", glasses: true },
+  c9: { skin: "#c98a5e", hair: "#14100e", hairStyle: "rizado", hatStyle: "gorra", hat: "#ffd23f", accent: "#e63946",
+    outfit: "playera", shirt: "#ffd23f", pants: "#2b6cff", shoes: "#f4f6f8", shorts: true },
+  c10: { skin: "#a06a42", hair: "#e8e8e8", hairStyle: "chongo", hatStyle: "panuelo", hat: "#e63946", accent: "#ffffff",
+    outfit: "vestido", shirt: "#7b4fd0", pants: "#7b4fd0", shoes: "#472a85", scarf: "#fff3d6", glasses: true },
   // Eventos aleatorios (solo diálogo y batalla)
   ladron: { skin: "#d99a63", hair: "#241610", hairStyle: "corto", hatStyle: "gorro", hat: "#263238", accent: "#546e7a",
     outfit: "sudadera", shirt: "#37474f", pants: "#1d262e", shoes: "#14181c", mask: true, backpack: "#546e7a" },
@@ -239,6 +437,14 @@ const NAME_TO_LOOK: Record<string, string> = {
   "Ladrón": "ladron", "Ladrón nocturno": "ladron",
   "Retador Iván": "retador-ivan", "Retadora Paula": "retadora-paula",
   "Retador Santi": "retador-santi", "Retadora Luna": "retadora-luna",
+  Kevin: "kevin", Fernanda: "fernanda", "Don Chava": "chava", Rodrigo: "rodrigo",
+  Camila: "camila", Valentina: "valentina",
+  "Cajera Brenda": "cajera-oxxo", "Cajero Diego": "cajero-seven", "Doña Lety": "lety",
+  "Don Aurelio": "aurelio", "Taquillera Marta": "taquillera", "El Chicles": "chicles",
+  "Mesera Pili": "pili", Regina: "regina", "Recepcionista Regina": "regina",
+  "Señora Gaby": "c1", "Repartidor Rafa": "c2", "Don Filemón": "c3", "Estudiante Nina": "c4",
+  "Elotero Mario": "c5", "Vecina Yola": "c6", "Skater Leo": "c7", "Doctora Inés": "c8",
+  "Niño Bruno": "c9", "Abuela Chela": "c10",
 };
 
 export function lookForName(name: string): Appearance | undefined {
@@ -285,8 +491,9 @@ export interface SceneOpts {
   npcs: SceneNpc[];
   giftPending: boolean;
   // Easter eggs de terror (solo de noche, sutiles): veladora en la fuente
-  // y una silueta pálida en el lago cuando ya se sigue el rumor.
-  spooky?: { fountain: boolean; lake: boolean };
+  // y una silueta pálida en el lago cuando ya se sigue el rumor. En la
+  // ciudad: ojos en el callejón y el tren que no está en el horario.
+  spooky?: { fountain: boolean; lake: boolean; alley?: boolean; metro?: boolean };
 }
 
 // Deterministic per-tile hash so speckles don't flicker between frames.
@@ -425,8 +632,9 @@ function blitVisible(c: Ctx2, cv: HTMLCanvasElement, destX: number, destY: numbe
 }
 
 export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
-  const inter = o.map !== "pueblo" ? INTERIORS[o.map] : undefined;
-  const mw = inter ? inter.w : MAP_W, mh = inter ? inter.h : MAP_H;
+  const inter = isOutdoor(o.map) ? undefined : INTERIORS[o.map];
+  const mw = inter ? inter.w : o.map === "ciudad" ? CITY_W : MAP_W;
+  const mh = inter ? inter.h : o.map === "ciudad" ? CITY_H : MAP_H;
   c.imageSmoothingEnabled = false;
   // Casilla múltiplo de 16: cada píxel de sprite mide lo mismo siempre.
   const T = Math.max(16, Math.round((o.tile ?? 48) / 16) * 16);
@@ -447,8 +655,9 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
   c.fillStyle = inter ? "#241a33" : "#2e6b34";
   c.fillRect(0, 0, W, H);
 
-  if (!inter) drawPuebloGround(c, W, H, T, X, Y, o);
-  else drawInterior(c, W, H, T, X, Y, inter, o);
+  if (inter) drawInterior(c, W, H, T, X, Y, inter, o);
+  else if (o.map === "ciudad") drawCiudadGround(c, W, H, T, X, Y, o);
+  else drawPuebloGround(c, W, H, T, X, Y, o);
 
   const visible = (x0: number, y0: number, x1: number, y1: number) =>
     X(x1) > -8 && X(x0) < W + 8 && Y(y1) > -8 && Y(y0) < H + 8;
@@ -459,7 +668,8 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
     // pose de su animación cuando tienen una (humo, ajolotes de la
     // pecera, regalo, chorros de la fuente), así nada se congela.
     const u = T / 16;
-    for (const b of BUILDINGS) {
+    const isCity = o.map === "ciudad";
+    for (const b of outdoorBuildings(o.map)) {
       if (!visible(b.x - 1, b.y - 2.6, b.x + b.w + 1, b.y + b.h + 0.9)) continue;
       entities.push({
         y: b.y + b.h,
@@ -476,7 +686,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
         },
       });
     }
-    for (const [tx, ty] of TREES) {
+    for (const [tx, ty] of isCity ? CITY_TREES : TREES) {
       if (!visible(tx - 1.4, ty - 2.4, tx + 1.4, ty + 0.5)) continue;
       entities.push({
         y: ty + 0.25,
@@ -490,7 +700,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
         },
       });
     }
-    for (const [lx, ly] of LAMPS) {
+    for (const [lx, ly] of isCity ? CITY_LAMPS : LAMPS) {
       if (!visible(lx - 0.8, ly - 2, lx + 0.8, ly + 0.4)) continue;
       entities.push({
         y: ly,
@@ -504,7 +714,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
       });
     }
     HEDGES.forEach((hd, i) => {
-      if (!visible(hd.x - 0.3, hd.y - 0.3, hd.x + hd.w + 0.3, hd.y + hd.h + 0.3)) return;
+      if (isCity || !visible(hd.x - 0.3, hd.y - 0.3, hd.x + hd.w + 0.3, hd.y + hd.h + 0.3)) return;
       entities.push({
         y: hd.y + hd.h,
         draw: () => {
@@ -517,7 +727,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
       });
     });
     BENCHES.forEach((bn, i) => {
-      if (!visible(bn.x - 0.3, bn.y - 0.3, bn.x + bn.w + 0.3, bn.y + bn.h + 0.3)) return;
+      if (isCity || !visible(bn.x - 0.3, bn.y - 0.3, bn.x + bn.w + 0.3, bn.y + bn.h + 0.3)) return;
       entities.push({
         y: bn.y + bn.h,
         draw: () => {
@@ -529,7 +739,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
         },
       });
     });
-    if (visible(FOUNTAIN.x - 1.8, FOUNTAIN.y - 2, FOUNTAIN.x + 1.8, FOUNTAIN.y + 1)) {
+    if (!isCity && visible(FOUNTAIN.x - 1.8, FOUNTAIN.y - 2, FOUNTAIN.x + 1.8, FOUNTAIN.y + 1)) {
       entities.push({
         y: FOUNTAIN.y + 0.7,
         draw: () => {
@@ -541,7 +751,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
         },
       });
     }
-    if (visible(15.3, 24.3, 20.1, 26.2)) {
+    if (!isCity && visible(15.3, 24.3, 20.1, 26.2)) {
       entities.push({
         y: 25.6,
         draw: () => {
@@ -553,7 +763,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
         },
       });
     }
-    if (visible(2.7, 28.3, 16.3, 29.3)) {
+    if (!isCity && visible(2.7, 28.3, 16.3, 29.3)) {
       entities.push({
         y: 29.0,
         draw: () => {
@@ -564,6 +774,41 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
           c.drawImage(cv, X(3) - padL, Y(28.6) - padT);
         },
       });
+    }
+    // Parada del camión (pueblo ⇄ ciudad): letrero grande y visible,
+    // nada lo tapa porque se ordena por profundidad como todo.
+    const stop = BUS_STOPS[o.map];
+    if (stop && visible(stop.x - 2.4, stop.y - 3, stop.x + 2.4, stop.y + 0.6)) {
+      entities.push({
+        y: stop.y,
+        draw: () => {
+          const padL = Math.ceil(2.2 * T), padT = Math.ceil(2.8 * T);
+          const cv = cachedSprite(`busstop:${o.map}`, `${T}`,
+            padL * 2, padT + Math.ceil(0.5 * T),
+            (g) => drawBusStop(g, T, padL, padT, isCity ? "AL PUEBLO" : "A LA CIUDAD"));
+          c.drawImage(cv, X(stop.x) - padL, Y(stop.y) - padT);
+        },
+      });
+    }
+    if (isCity) {
+      for (const p of CITY_PROPS) {
+        if (!visible(p.x - 0.4, p.y - 1.2, p.x + p.w + 0.4, p.y + p.h + 0.4)) continue;
+        entities.push({
+          y: p.y + p.h,
+          draw: () => drawCityProp(c, T, X, Y, p),
+        });
+      }
+      if (visible(CITY_KIOSK.x - 2.2, CITY_KIOSK.y - 3.4, CITY_KIOSK.x + 2.2, CITY_KIOSK.y + 1.2)) {
+        entities.push({
+          y: CITY_KIOSK.y + 0.9,
+          draw: () => drawKiosk(c, T, X(CITY_KIOSK.x), Y(CITY_KIOSK.y), o.t),
+        });
+      }
+      // Semáforos en los cruces (cambian de luz, pasos enteros).
+      for (const [sx2, sy2] of [[12.6, 10.6], [35.2, 20.6], [12.6, 33.6]] as const) {
+        if (!visible(sx2 - 0.6, sy2 - 2.2, sx2 + 0.6, sy2 + 0.4)) continue;
+        entities.push({ y: sy2, draw: () => drawTrafficLight(c, T, X(sx2), Y(sy2), o.t) });
+      }
     }
   }
   if (inter) {
@@ -621,7 +866,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
   if (!inter && (night || dusk)) {
     c.fillStyle = night ? "rgba(18,24,72,0.32)" : "rgba(255,116,52,0.16)";
     c.fillRect(0, 0, W, H);
-    for (const [lx, ly] of LAMPS) {
+    for (const [lx, ly] of o.map === "ciudad" ? CITY_LAMPS : LAMPS) {
       if (!visible(lx - 3.4, ly - 4, lx + 3.4, ly + 2)) continue;
       const a = night ? 1 : 0.55;
       pxDisc(c, X(lx), Y(ly) - T * 0.55, T * 2.1, T * 1.5, `rgba(255,205,105,${0.16 * a})`);
@@ -634,7 +879,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
   if (inter && night) { c.fillStyle = "rgba(20,24,70,0.14)"; c.fillRect(0, 0, W, H); }
 
   // Easter eggs nocturnos, en píxeles como todo lo demás.
-  if (!inter && night && o.spooky?.fountain && visible(19.8, 15.6, 21.6, 17.6)) {
+  if (o.map === "pueblo" && night && o.spooky?.fountain && visible(19.8, 15.6, 21.6, 17.6)) {
     const u = T / 16, cx = X(20.65), cy = Y(16.85);
     const flick = Math.floor(o.t / 140) % 2;
     pxDisc(c, cx, cy - 4 * u, 10 * u, 8 * u, "rgba(255,190,90,0.16)");
@@ -642,7 +887,7 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
     P(c, cx - u, cy - (6 + flick) * u, 2 * u, (3 + flick) * u, "#ffcf6e");
     P(c, cx - 0.5 * u, cy - (5 + flick) * u, u, 2 * u, "#fff3b3");
   }
-  if (!inter && night && o.spooky?.lake && visible(30.9, 25.4, 33.6, 28.2)) {
+  if (o.map === "pueblo" && night && o.spooky?.lake && visible(30.9, 25.4, 33.6, 28.2)) {
     const u = T / 16;
     const bob = (Math.floor(o.t / 420) % 2) * u;
     const gx = X(32.45), gy = Y(26.9) + bob;
@@ -660,6 +905,37 @@ export function drawScene(c: Ctx2, W: number, H: number, o: SceneOpts) {
     c.restore();
     const rr2 = (9 + (Math.floor(o.t / 300) % 4) * 2) * u;
     pxRing(c, gx, gy + 5 * u, rr2, rr2 * 0.32, "rgba(201,244,255,0.35)", Math.max(1, u * 0.7));
+  }
+
+  // Callejón de la ciudad: dos ojitos que parpadean junto al contenedor.
+  if (o.map === "ciudad" && night && o.spooky?.alley && visible(49, 9.6, 53.6, 12.6)) {
+    const u = T / 16;
+    const blink = Math.floor(o.t / 900) % 4 !== 3;
+    if (blink) {
+      const ex = X(51.4), ey = Y(11.15);
+      pxDisc(c, ex, ey, 7 * u, 5 * u, "rgba(20,10,40,0.55)");
+      P(c, ex - 4 * u, ey - 2 * u, 2.4 * u, 3 * u, "#ffe9a8");
+      P(c, ex + 1.6 * u, ey - 2 * u, 2.4 * u, 3 * u, "#ffe9a8");
+      P(c, ex - 3.2 * u, ey - u, u, u, "#14100e");
+      P(c, ex + 2.4 * u, ey - u, u, u, "#14100e");
+    }
+  }
+  // Metro de madrugada: en el tren dormido, una silueta pálida en la
+  // última ventana. Solo si ya se sigue ese rumor (ver App.tsx).
+  if (o.map === "metro" && night && o.spooky?.metro && visible(0.8, 0.8, 15.4, 5)) {
+    const u = T / 16;
+    const bob = (Math.floor(o.t / 520) % 2) * u;
+    const gx = X(13.1), gy = Y(2.75) + bob;
+    c.save();
+    c.globalAlpha = 0.55 + (Math.floor(o.t / 700) % 2) * 0.15;
+    pxDisc(c, gx, gy, 6 * u, 5 * u, "#dff2ff");
+    for (const sgn of [-1, 1]) for (let i = 0; i < 3; i++) {
+      P(c, gx + sgn * 6 * u - u, gy - (4 - i * 3) * u, 2 * u, 2 * u, "#8fd8e8");
+    }
+    c.globalAlpha = 0.9;
+    P(c, gx - 3 * u, gy - u, 2 * u, u, "#10222e");
+    P(c, gx + u, gy - u, 2 * u, u, "#10222e");
+    c.restore();
   }
 
   // Lluvia de píxeles: gotas cortas que caen en pasos enteros por frame
@@ -733,6 +1009,167 @@ function drawPuebloGround(c: Ctx2, W: number, H: number, T: number, X: (n: numbe
   }
   blitVisible(c, GROUND_CACHE.cv, X(0), Y(0), MAP_W * T, MAP_H * T, W, H);
   drawGroundLayer(c, W, H, T, X, Y, o, "dynamic");
+}
+
+// ---------- Suelo de la ciudad: banquetas, avenidas y parque ----------
+// Solo se pintan las casillas visibles (~19x11): barato en gama baja y
+// sin caché extra. Avenidas de asfalto con rayas, pasos peatonales en
+// los cruces, parque de pasto con plaza de loseta y callejón oscuro.
+const CITY_AVENUES: Array<[number, number, number, number]> = [
+  [0, 10, CITY_W, 2], [0, 20, CITY_W, 2], [0, 33, CITY_W, 2],
+  [12, 0, 2, CITY_H], [34, 0, 2, CITY_H],
+];
+function cityTileKind(gx: number, gy: number): "avenue" | "park" | "plaza" | "alley" | "sidewalk" {
+  const cx = gx + 0.5, cy = gy + 0.5;
+  if (cx >= 49.5 && cx < 54 && cy >= 9.5 && cy < 12.5) return "alley";
+  for (const [x, y, w, h] of CITY_AVENUES) if (cx >= x && cx < x + w && cy >= y && cy < y + h) return "avenue";
+  if (cx >= 20 && cx < 36 && cy >= 24 && cy < 31) return "plaza";
+  if (cx >= 16 && cx < 40 && cy >= 23 && cy < 32) return "park";
+  return "sidewalk";
+}
+function drawCiudadGround(c: Ctx2, W: number, H: number, T: number, X: (n: number) => number, Y: (n: number) => number, o: SceneOpts) {
+  const u = T / 16;
+  const gx0 = Math.max(0, Math.floor(-X(0) / T) - 1), gy0 = Math.max(0, Math.floor(-Y(0) / T) - 1);
+  const gx1 = Math.min(CITY_W - 1, gx0 + Math.ceil(W / T) + 2), gy1 = Math.min(CITY_H - 1, gy0 + Math.ceil(H / T) + 2);
+  const detail = o.quality !== "baja";
+  for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+    const sx = X(gx), sy = Y(gy);
+    const kind = cityTileKind(gx, gy);
+    const hsh = hash2(gx + 80, gy + 13);
+    if (kind === "avenue") {
+      P(c, sx, sy, T, T, (gx + gy) % 2 ? "#3d4450" : "#454d59");
+      // raya central punteada en avenidas horizontales y verticales
+      if (gy === 10 || gy === 20 || gy === 33) {
+        if (gx % 2 === 0) P(c, sx + 2 * u, sy + 15 * u, 12 * u, 2 * u, "#ffd23f");
+      }
+      if ((gx === 12 || gx === 34) && gy % 2 === 0) P(c, sx + 15 * u, sy + 2 * u, 2 * u, 12 * u, "#ffd23f");
+      // pasos peatonales junto a los cruces
+      const cross = (gx === 11 || gx === 14 || gx === 33 || gx === 36) && (gy === 10 || gy === 11 || gy === 20 || gy === 21 || gy === 33 || gy === 34);
+      if (cross) for (let i = 0; i < 3; i++) P(c, sx + (1 + i * 5) * u, sy + 2 * u, 3 * u, 12 * u, "rgba(255,255,255,0.75)");
+      if (detail && hsh > 0.8) P(c, sx + 4 * u, sy + 6 * u, 5 * u, u, "rgba(0,0,0,0.3)");
+    } else if (kind === "park") {
+      P(c, sx, sy, T, T, (gx + gy) % 2 ? "#57a82c" : "#4f9c28");
+      if (detail && hsh > 0.45) {
+        P(c, sx + 4 * u, sy + 9 * u, u, 3 * u, "#35701c");
+        P(c, sx + 9 * u, sy + 5 * u, u, 3 * u, "#35701c");
+        if (hsh > 0.88) P(c, sx + 11 * u, sy + 11 * u, 2 * u, 2 * u, "#ff8fb3");
+      }
+    } else if (kind === "plaza") {
+      const border = gx === 20 || gy === 24 || gx === 35 || gy === 30;
+      P(c, sx, sy, T, T, border ? "#b45a3b" : (gx + gy) % 2 ? "#e8dcc0" : "#dfd0ae");
+      P(c, sx, sy, T, u, "rgba(255,255,255,0.35)");
+      P(c, sx, sy + T - u, T, u, "rgba(120,80,40,0.35)");
+    } else if (kind === "alley") {
+      P(c, sx, sy, T, T, (gx + gy) % 2 ? "#4a4250" : "#423a48");
+      if (detail && hsh > 0.6) P(c, sx + 5 * u, sy + 10 * u, 4 * u, u, "rgba(0,0,0,0.4)");
+    } else {
+      // banqueta de concreto con junta
+      P(c, sx, sy, T, T, (gx + gy) % 2 ? "#c9cdd2" : "#bcc1c8");
+      P(c, sx, sy, T, u, "rgba(255,255,255,0.45)");
+      P(c, sx, sy + T - u, T, u, "rgba(80,90,100,0.4)");
+      P(c, sx + T - u, sy, u, T, "rgba(80,90,100,0.25)");
+      if (detail && hsh > 0.85) P(c, sx + 6 * u, sy + 8 * u, 3 * u, u, "rgba(80,90,100,0.35)");
+    }
+  }
+  // Letrero de bienvenida junto a la parada (texto grande, sin tapar).
+  if (X(22.5) > 0 && X(12) < W && Y(31) > 0 && Y(28.6) < H) {
+    const bx = X(12.5), by = Y(28.9), bw = 9.4 * T, bh = 1.15 * T;
+    P(c, bx + 3 * u, by + 3 * u, bw, bh, "rgba(0,0,0,0.3)");
+    P(c, bx, by, bw, bh, "#1a8a4a");
+    P(c, bx, by, bw, 3 * u, "#ffd23f");
+    P(c, bx, by + bh - 3 * u, bw, 3 * u, "#14663a");
+    c.fillStyle = "#ffffff";
+    c.textAlign = "center";
+    c.font = `bold ${Math.round(T * 0.42)}px Trebuchet MS, sans-serif`;
+    c.fillText("CIUDAD AJOLOTEPEC", bx + bw / 2, by + bh * 0.66);
+  }
+}
+
+// Parada del camión: banca, poste y letrero grande con el destino.
+function drawBusStop(c: Ctx2, T: number, cx: number, cy: number, label: string) {
+  const u = T / 16;
+  pxShadow(c, cx + 3 * u, cy + 3 * u, 20 * u, 4 * u, 0.22);
+  // banca
+  P(c, cx - 18 * u, cy - 6 * u, 36 * u, 4 * u, "#c98d52");
+  P(c, cx - 18 * u, cy - 6 * u, 36 * u, u, "#e0aa6e");
+  P(c, cx - 15 * u, cy - 2 * u, 3 * u, 5 * u, "#37474f");
+  P(c, cx + 12 * u, cy - 2 * u, 3 * u, 5 * u, "#37474f");
+  // poste y letrero
+  P(c, cx - u, cy - 30 * u, 2 * u, 25 * u, "#37474f");
+  const sw = 58 * u, sh = 17 * u, sx = cx - sw / 2, sy = cy - 47 * u;
+  P(c, sx + 2 * u, sy + 2 * u, sw, sh, "rgba(0,0,0,0.3)");
+  P(c, sx, sy, sw, sh, "#1a8a4a");
+  P(c, sx, sy, sw, 3 * u, "#ffd23f");
+  P(c, sx, sy + sh - 3 * u, sw, 3 * u, "#14663a");
+  c.fillStyle = "#ffffff";
+  c.textAlign = "center";
+  c.font = `bold ${Math.round(T * 0.34)}px Trebuchet MS, sans-serif`;
+  c.fillText("🚌 CAMIÓN", cx, sy + 8 * u);
+  c.font = `bold ${Math.round(T * 0.3)}px Trebuchet MS, sans-serif`;
+  c.fillText(label, cx, sy + 14.5 * u);
+}
+
+function drawCityProp(c: Ctx2, T: number, X: (n: number) => number, Y: (n: number) => number, p: { x: number; y: number; w: number; h: number; kind: string; color?: string }) {
+  const u = T / 16, x = X(p.x), y = Y(p.y), w = p.w * T, h = p.h * T;
+  if (p.kind === "bench") { drawBench(c, T, X, Y, p); return; }
+  if (p.kind === "dumpster") {
+    pxShadow(c, x + w / 2 + 2 * u, y + h, w / 2, 2.6 * u, 0.25);
+    P(c, x, y, w, h, "#2e6b4f");
+    P(c, x, y, w, 4 * u, "#24573f");
+    P(c, x + w / 2 - u, y, 2 * u, h, "rgba(0,0,0,0.35)");
+    P(c, x + 3 * u, y + 6 * u, 8 * u, 2 * u, "rgba(255,255,255,0.25)");
+    return;
+  }
+  // coche estacionado pixelado (vista de lado, como en los RPG 2D)
+  const col = p.color ?? "#e63946";
+  pxShadow(c, x + w / 2 + 2 * u, y + h, w / 2, 3 * u, 0.28);
+  P(c, x, y + h * 0.38, w, h * 0.5, col);
+  P(c, x, y + h * 0.38, w, 3 * u, shade(col, 36));
+  P(c, x + w * 0.22, y, w * 0.52, h * 0.46, shade(col, -14));
+  P(c, x + w * 0.27, y + 2 * u, w * 0.2, h * 0.34, "#bfeaff");
+  P(c, x + w * 0.52, y + 2 * u, w * 0.18, h * 0.34, "#bfeaff");
+  P(c, x + w - 5 * u, y + h * 0.52, 4 * u, 3 * u, "#fff3b3");
+  P(c, x + u, y + h * 0.52, 3 * u, 3 * u, "#c22e42");
+  for (const wx of [x + w * 0.18, x + w * 0.78]) {
+    pxDisc(c, wx, y + h * 0.9, 5 * u, 5 * u, "#1d262e");
+    pxDisc(c, wx, y + h * 0.9, 2.2 * u, 2.2 * u, "#cfd8dc");
+  }
+}
+
+function drawKiosk(c: Ctx2, T: number, cx: number, cy: number, t: number) {
+  const u = T / 16;
+  pxShadow(c, cx + 4 * u, cy + 10 * u, 24 * u, 6 * u, 0.22);
+  // base y columnas
+  pxDisc(c, cx, cy + 6 * u, 22 * u, 7 * u, "#b45a3b");
+  pxDisc(c, cx, cy + 3 * u, 22 * u, 7 * u, "#e8dcc0");
+  for (const ox of [-16, -6, 6, 16]) {
+    P(c, cx + ox * u - u, cy - 22 * u, 2.4 * u, 26 * u, "#37474f");
+    P(c, cx + ox * u - u, cy - 22 * u, u, 26 * u, "#546e7a");
+  }
+  // barandal
+  P(c, cx - 18 * u, cy - 6 * u, 36 * u, 2 * u, "#37474f");
+  for (let i = 0; i < 9; i++) P(c, cx + (-16 + i * 4) * u, cy - 6 * u, u, 9 * u, "#546e7a");
+  // techo escalonado con banderín
+  const rows: Array<[number, string]> = [[26, "#1a8a4a"], [21, "#22a85c"], [16, "#1a8a4a"], [11, "#22a85c"], [6, "#14663a"]];
+  rows.forEach(([half, col], i) => {
+    P(c, cx - half * u, cy - (24 + i * 4) * u, half * 2 * u, 4 * u, col);
+  });
+  P(c, cx - u, cy - 50 * u, 2 * u, 8 * u, "#37474f");
+  const wave = Math.floor(t / 360) % 2;
+  P(c, cx + u, cy - 50 * u, (9 + wave * 2) * u, 5 * u, "#e63946");
+  drawAxoEmblem(c, cx, cy - 13 * u, u * 0.9);
+}
+
+function drawTrafficLight(c: Ctx2, T: number, cx: number, cy: number, t: number) {
+  const u = T / 16;
+  pxShadow(c, cx + 2 * u, cy + 2 * u, 4 * u, 1.6 * u, 0.25);
+  P(c, cx - u, cy - 24 * u, 2 * u, 25 * u, "#26313d");
+  P(c, cx - 4 * u, cy - 38 * u, 8 * u, 15 * u, "#1d262e");
+  const phase = Math.floor(t / 2600) % 3;
+  const cols = ["#e63946", "#ffd23f", "#3ecf6f"];
+  cols.forEach((col, i) => {
+    pxDisc(c, cx, cy - (34 - i * 4.6) * u, 2.2 * u, 2.2 * u, phase === i ? col : shade(col, -70));
+  });
 }
 
 function drawGroundLayer(c: Ctx2, W: number, H: number, T: number, X: (n: number) => number, Y: (n: number) => number, o: SceneOpts, layer: "all" | "static" | "dynamic") {
@@ -1153,7 +1590,7 @@ function drawBuilding(c: Ctx2, T: number, X: (n: number) => number, Y: (n: numbe
   }
 
   // letrero de madera con el nombre (sin emoji: texto y marco de píxeles)
-  const signW = Math.min(w - T * 1.1, T * 4.8), signX = x + w / 2 - signW / 2, signY = wallTop + 7 * u;
+  const signW = Math.min(w - T * 1.1, T * 4.8), signX = x + w / 2 - signW / 2, signY = wallTop + 4 * u;
   P(c, signX + 2 * u, signY + 2 * u, signW, 12 * u, "rgba(0,0,0,0.25)");
   P(c, signX, signY, signW, 12 * u, "#7a4a26");
   P(c, signX + u, signY + u, signW - 2 * u, 10 * u, "#fff8e6");
@@ -1168,8 +1605,9 @@ function drawBuilding(c: Ctx2, T: number, X: (n: number) => number, Y: (n: numbe
   const doorW = 20 * u, doorH = 30 * u;
   const dx = x + w / 2 - doorW / 2, dy = baseY - doorH;
 
-  if (b.id === "centro") {
-    // ventanal de cristal con marcos y emblema de ajolote pixelado
+  if (["centro", "oxxo", "seven", "aurrera", "metro", "arena-ciudad"].includes(b.id)) {
+    // ventanal de cristal con marcos (centro, tiendas de la ciudad,
+    // metro y arena) y emblema de ajolote donde es de duelos
     const gx = x + 9 * u, gy = wallTop + 22 * u, gw = w - 18 * u, gh = baseY - gy - 12 * u;
     P(c, gx, gy, gw, gh, night ? "#f7c65c" : "#5db9ec");
     P(c, gx, gy, gw, gh * 0.4, night ? "#ffe9a8" : "#a8e2fa");
@@ -1179,7 +1617,15 @@ function drawBuilding(c: Ctx2, T: number, X: (n: number) => number, Y: (n: numbe
     P(c, gx, gy + gh * 0.45, gw, 2 * u, "#2b4a6b");
     // brillo diagonal escalonado
     for (let i = 0; i < 5; i++) P(c, gx + gw * 0.14 + i * 4 * u, gy + gh - 6 * u - i * (gh / 6), 6 * u, 5 * u, "rgba(255,255,255,0.35)");
-    drawAxoEmblem(c, x + w / 2, gy + gh * 0.24, u);
+    if (b.id === "centro" || b.id === "arena-ciudad") drawAxoEmblem(c, x + w / 2, gy + gh * 0.24, u);
+    if (b.id === "metro") {
+      // la M del metro, grande y naranja, sobre el cristal
+      pxDisc(c, x + w / 2, gy + gh * 0.26, 9 * u, 9 * u, "#fb8500");
+      c.fillStyle = "#ffffff";
+      c.font = `bold ${Math.round(T * 0.5)}px Trebuchet MS, sans-serif`;
+      c.textAlign = "center";
+      c.fillText("M", x + w / 2, gy + gh * 0.26 + T * 0.18);
+    }
   } else if (b.id === "ajolotario") {
     // pecera gigante en la fachada con ajolotes pixelados
     const gx = x + 9 * u, gy = wallTop + 22 * u, gw = w - 18 * u, gh = baseY - gy - 12 * u;
@@ -1246,9 +1692,9 @@ function drawBuilding(c: Ctx2, T: number, X: (n: number) => number, Y: (n: numbe
     }
   }
 
-  // toldo a rayas sobre la puerta (tienda y mercado)
-  if (b.id === "tienda" || b.id === "mercado") {
-    const aw = doorW + 26 * u, ax = x + w / 2 - aw / 2, ay = dy - 11 * u;
+  // toldo a rayas sobre la puerta (tiendas del pueblo y de la ciudad)
+  if (["tienda", "mercado", "oxxo", "seven", "3b", "aurrera", "tacos", "maquinitas"].includes(b.id)) {
+    const aw = doorW + 26 * u, ax = x + w / 2 - aw / 2, ay = dy - 8 * u;
     for (let i = 0; i < 7; i++) {
       const sx = ax + (aw / 7) * i;
       P(c, sx, ay, aw / 7, 7 * u, i % 2 ? "#ffffff" : b.trim);
@@ -1359,7 +1805,7 @@ function drawInteriorLayer(c: Ctx2, W: number, H: number, T: number, X: (n: numb
   const u = T / 16;
   const gx0 = Math.max(0, Math.floor(-X(0) / T) - 1), gy0 = Math.max(0, Math.floor(-Y(0) / T) - 1);
   const gx1 = Math.min(inter.w - 1, gx0 + Math.ceil(W / T) + 2), gy1 = Math.min(inter.h - 1, gy0 + Math.ceil(H / T) + 2);
-  const wood = inter.id === "casa" || inter.id === "mercado";
+  const wood = inter.id === "casa" || inter.id === "mercado" || inter.id === "tacos";
   if (layer !== "dynamic") for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
     const sx = X(gx), sy = Y(gy);
     if (wood) {
@@ -1462,7 +1908,7 @@ function drawFurnitureCached(c: Ctx2, T: number, X: (n: number) => number, Y: (n
     const padL = Math.ceil(4 * u), padT = Math.ceil(22 * u); // el toldo del puesto sube 20u
     cv = document.createElement("canvas");
     cv.width = Math.ceil(f.w * T) + padL * 2;
-    cv.height = Math.ceil(f.h * T) + padT + Math.ceil(7 * u);
+    cv.height = Math.ceil(f.h * T) + padT + Math.ceil(11 * u);
     const gctx = cv.getContext("2d");
     if (gctx) {
       gctx.imageSmoothingEnabled = false;
@@ -1692,6 +2138,107 @@ function drawFurniture(c: Ctx2, T: number, X: (n: number) => number, Y: (n: numb
         P(c, ax + 6 * u, ay - 7 * u, u, u, "rgba(255,255,255,0.85)");
       }
       for (let i = 0; i < 3; i++) P(c, x + w * 0.16 + i * 4 * u, y + h - 10 * u - i * (h / 4), 5 * u, 4 * u, "rgba(255,255,255,0.28)");
+      break;
+    }
+    case "fridge": {
+      // refrigerador de tienda: puertas de cristal con bebidas de colores
+      box("#dfe9f2");
+      const cols = ["#e63946", "#3fa7ff", "#3ecf6f", "#ffd23f", "#fb8500", "#b45cff"];
+      const doors = Math.max(2, Math.round(f.w / 1.8));
+      for (let d = 0; d < doors; d++) {
+        const dx2 = x + 3 * u + d * ((w - 6 * u) / doors);
+        const dw = (w - 6 * u) / doors - 2 * u;
+        P(c, dx2, y + 3 * u, dw, h - 6 * u, "#a8e2fa");
+        for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) {
+          P(c, dx2 + 2 * u + i * (dw / 3), y + 5 * u + r * (h * 0.42), dw / 3 - 3 * u, h * 0.3, cols[(d * 3 + r + i) % cols.length] ?? "#e63946");
+        }
+        P(c, dx2 + dw - 3 * u, y + h * 0.4, 2 * u, 6 * u, "#37474f");
+      }
+      if (f.label) {
+        c.fillStyle = "#263238";
+        c.font = `bold ${Math.round(T * 0.24)}px Trebuchet MS, sans-serif`;
+        c.fillText(f.label, x + w / 2, y - 2 * u);
+      }
+      break;
+    }
+    case "gondola": {
+      // góndola de súper: repisas con productos de colores y letrerito
+      box("#f4f6f8");
+      const cols = ["#e63946", "#ffd23f", "#3ecf6f", "#3fa7ff", "#fb8500", "#ff8fb3", "#b45cff"];
+      for (let r = 0; r < 2; r++) {
+        const ry = y + 3 * u + r * (h * 0.46);
+        P(c, x + 2 * u, ry + h * 0.36, w - 4 * u, 2 * u, "#90a4ae");
+        const n = Math.max(4, Math.floor(f.w * 1.6));
+        for (let i = 0; i < n; i++) {
+          const bw = (w - 8 * u) / n;
+          P(c, x + 4 * u + i * bw, ry, bw - 2 * u, h * 0.36, cols[(i + r * 3) % cols.length] ?? "#e63946");
+          P(c, x + 4 * u + i * bw, ry, bw - 2 * u, 2 * u, "rgba(255,255,255,0.5)");
+        }
+      }
+      if (f.label) {
+        P(c, x + w / 2 - 17 * u, y - 9 * u, 34 * u, 8 * u, "#ffd23f");
+        c.fillStyle = "#263238";
+        c.font = `bold ${Math.round(T * 0.26)}px Trebuchet MS, sans-serif`;
+        c.fillText(f.label, x + w / 2, y - 3 * u);
+      }
+      break;
+    }
+    case "arcade": {
+      // maquinita: gabinete con pantalla brillante y palanca
+      box("#263238");
+      P(c, x + 3 * u, y + 3 * u, w - 6 * u, h * 0.42, "#7ee0ff");
+      P(c, x + 3 * u, y + 3 * u, w - 6 * u, h * 0.16, "#dff4ff");
+      drawAxoEmblem(c, x + w / 2, y + h * 0.26, u * 0.62);
+      P(c, x + 3 * u, y + h * 0.52, w - 6 * u, 4 * u, "#37474f");
+      pxDisc(c, x + w * 0.36, y + h * 0.62, 2.6 * u, 2.6 * u, "#e63946");
+      P(c, x + w * 0.36 - u, y + h * 0.62, 2 * u, 5 * u, "#90a4ae");
+      pxDisc(c, x + w * 0.66, y + h * 0.66, 2.4 * u, 2.4 * u, "#ffd23f");
+      pxDisc(c, x + w * 0.82, y + h * 0.66, 2.4 * u, 2.4 * u, "#3ecf6f");
+      if (f.label) {
+        c.fillStyle = "#ffffff";
+        c.font = `bold ${Math.round(T * 0.22)}px Trebuchet MS, sans-serif`;
+        c.fillText(f.label, x + w / 2, y - 2 * u);
+      }
+      break;
+    }
+    case "train": {
+      // tren del metro dormido en el andén: vagones naranjas con ventanas
+      pxShadow(c, x + w / 2, y + h, w / 2, 3 * u, 0.2);
+      P(c, x, y + 4 * u, w, h - 4 * u, "#e07b39");
+      P(c, x, y + 4 * u, w, 4 * u, "#fb8500");
+      P(c, x, y + h - 6 * u, w, 6 * u, "#8a4a1e");
+      const wins = Math.max(4, Math.floor(f.w / 1.7));
+      for (let i = 0; i < wins; i++) {
+        const wx = x + 5 * u + i * ((w - 10 * u) / wins);
+        P(c, wx, y + 11 * u, (w - 10 * u) / wins - 4 * u, h * 0.34, "#263238");
+        P(c, wx, y + 11 * u, (w - 10 * u) / wins - 4 * u, 3 * u, "#546e7a");
+      }
+      for (let i = 0; i < 3; i++) {
+        const dx2 = x + w * (0.2 + i * 0.3);
+        P(c, dx2, y + 10 * u, 10 * u, h - 16 * u, "#c96a2e");
+        P(c, dx2 + 4 * u, y + 10 * u, 2 * u, h - 16 * u, "#8a4a1e");
+      }
+      pxDisc(c, x + 10 * u, y + 9 * u, 4.4 * u, 4.4 * u, "#fb8500");
+      c.fillStyle = "#ffffff";
+      c.font = `bold ${Math.round(T * 0.3)}px Trebuchet MS, sans-serif`;
+      c.fillText("M", x + 10 * u, y + 11.4 * u);
+      break;
+    }
+    case "trompo": {
+      // trompo al pastor con su piña arriba
+      box("#8a5a3b");
+      P(c, x + w / 2 - u, y - 6 * u, 2 * u, h + 4 * u, "#90a4ae");
+      for (let i = 0; i < 5; i++) {
+        const half = (4 + Math.sin((i / 4) * Math.PI) * 7) * u;
+        P(c, x + w / 2 - half, y + 3 * u + i * ((h - 8 * u) / 5), half * 2, (h - 8 * u) / 5, i % 2 ? "#c96a2e" : "#a8542f");
+      }
+      pxDisc(c, x + w / 2, y + u, 4 * u, 3.4 * u, "#ffd23f");
+      P(c, x + w / 2 - u, y - 7 * u, 2 * u, 5 * u, "#2e7d32");
+      if (f.label) {
+        c.fillStyle = "#263238";
+        c.font = `bold ${Math.round(T * 0.24)}px Trebuchet MS, sans-serif`;
+        c.fillText(f.label, x + w / 2, y + h + 7 * u);
+      }
       break;
     }
     default: box("#b07a45");

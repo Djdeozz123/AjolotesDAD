@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { OneScreen } from "./onescreen";
 import { api } from "./api";
 import {
-BIKE_PRICE, CARD_MAP, CARDS, COST_BASIC, ENERGY_MAX, ENERGY_PER_TURN, GHOST_ID,
-ENERGY_START, MISSIONS, PACK_PRICE, POWER_NAME, RARITIES, RARITY_COLOR, RARITY_LABEL, RARITY_PLURAL,
-FUSION_UNLOCK, RIVALS, SELL_PRICE, STARTER_IDS, STORY_MILESTONES, cardStats, effectiveness, evolveCost, newSave, openPack, powerDamage, rivalTeam, specialDamage, storyProgress, upgradeCost,
+BIKE_PRICE, CARD_MAP, CARDS, CITY_RIVAL_IDS, COST_BASIC, ENERGY_MAX, ENERGY_PER_TURN, GHOST_ID,
+ENERGY_START, METRO_ID, MISSIONS, NAHUAL_ID, PACK_PRICE, POWER_NAME, RARITIES, RARITY_COLOR, RARITY_LABEL, RARITY_PLURAL,
+FUSION_UNLOCK, RIVALS, SECRET_CARD_IDS, SELL_PRICE, STARTER_IDS, STORE_ITEMS, STORY_MILESTONES, cardStats, effectiveness, evolveCost, newSave, openPack, powerDamage, rivalTeam, specialDamage, storyProgress, upgradeCost,
 type CardDef, type Leader, type Rarity, type Rival, type SaveState,
 } from "./game/data";
 import { AjoloteArt, CardView, PersonPortrait } from "./game/art";
-import { BUILDINGS, DEOZZ_LOOK, DANTHE_LOOK, INTERIORS, collides, doorOf, drawScene, lookForName, phaseOf, type Facing } from "./game/world";
+import { ALL_BUILDINGS, BUILDINGS, BUS_STOPS, DEOZZ_LOOK, DANTHE_LOOK, INTERIORS, buildingHomeMap, collides, doorOf, drawScene, isOutdoor, lookForName, outdoorBuildings, phaseOf, type Facing } from "./game/world";
 import { setMusic, unlockMusic, type MusicContext } from "./game/music";
 
 interface Line { who: string; text: string }
@@ -34,6 +34,7 @@ interface Vecino {
   id: string; name: string; color: string; hat: string; x: number; y: number;
   duelista: boolean; line: string; consejos: string[];
   strength?: number; difficulty?: string; teamTier?: number;
+  map?: string; // sin map = pueblo; "ciudad" = Ciudad Ajolotepec
 }
 const VECINOS: Vecino[] = [
   { id: "v1", name: "Vecina Carmen", color: "#ff8fb3", hat: "#ffd23f", x: 14, y: 16, duelista: false,
@@ -100,6 +101,73 @@ const VECINOS: Vecino[] = [
       "Consejo: el elote cura 55 y quita la quemadura. Contra ajolotes de Fuego vale oro.",
       "Consejo: duerman en su casa para guardar y amanecer frescos. Y coman bien antes de duelar, ¿eh?",
     ] },
+  // ---------- Vecinos de Ciudad Ajolotepec ----------
+  // Igual que en el pueblo: NO todos duelan. La mayoría platica y da
+  // consejos de ciudad; solo Rafa, Leo y Nina aceptan duelos amistosos.
+  { id: "c1", name: "Señora Gaby", color: "#ff6b9d", hat: "#ff8fb3", x: 18, y: 23.2, duelista: false, map: "ciudad",
+    line: "Ay, muchachos, yo nomás vengo al parque a caminar. ¿Duelar? No, pero consejos de ciudad sí doy, jaja.",
+    consejos: [
+      "Consejo de ciudad: el OXXO y el 7-Eleven cobran más caro por la comodidad. En el 3B y en Aurrerá lo mismo sale más barato.",
+      "Consejo: Kevin, el del OXXO, es el rival amable de la ciudad. Fernanda y Don Chava ya traen cartas raras, ¿eh?",
+      "Consejo: la parada del camión de regreso al pueblo está junto al letrero de bienvenida, al sur. Y el metro también los lleva.",
+    ] },
+  { id: "c2", name: "Repartidor Rafa", color: "#3fa7ff", hat: "#2b6cff", x: 28.5, y: 9.2, duelista: true, map: "ciudad",
+    line: "¡Yo reparto en bici por toda la ciudad y duelo en cada semáforo! Nivel normal, ¿va?",
+    consejos: ["Consejo: en la ciudad los duelos pagan más monedas que en el pueblo, pero también pegan más fuerte."],
+    strength: 0.95, difficulty: "Normal", teamTier: 1 },
+  { id: "c3", name: "Don Filemón", color: "#7a9e43", hat: "#8a5a3b", x: 24, y: 27.8, duelista: false, map: "ciudad",
+    line: "Yo ya me retiré de duelar, jóvenes. Nomás vengo al kiosco a ver pasar la ciudad.",
+    consejos: [
+      "Consejo de viejo: Valentina, la campeona de la ciudad, solo acepta retos de quien ya venció a 11 rivales. Sin prisa.",
+      "Consejo: en las maquinitas pueden ganar monedas jugando, pero también perderlas. Como la vida, jaja.",
+      "Consejo: Rodrigo, el capitán del metro, trae equipo épico. No vayan con cartas de papel.",
+    ] },
+  { id: "c4", name: "Estudiante Nina", color: "#3ecf6f", hat: "#3ecf6f", x: 44, y: 23.2, duelista: false, map: "ciudad",
+    line: "Estudio entre duelos, jaja. Yo no duelo en la calle, pero les paso mis apuntes.",
+    consejos: [
+      "Apunte: Camila, la de la avenida, usa trampas como Valeria del pueblo. Lleven papel picado mágico si pueden.",
+      "Consejo: compren ítems antes de la Arena Ciudad. Un pan de muerto a tiempo vale más que un sobre.",
+      "Consejo: si un duelo de la ciudad se les hace eterno, revisen tipos. Aquí todos traen equipo mezclado.",
+    ] },
+  { id: "c5", name: "Elotero Mario", color: "#fb8500", hat: "#fb8500", x: 15, y: 19.2, duelista: false, map: "ciudad",
+    line: "¡Elotes, elotes! Yo no duelo, joven, pero mis elotes curan hasta el orgullo, jaja.",
+    consejos: [
+      "Consejo: el elote preparado cura 55 y quita la quemadura. Contra Fuego, en la ciudad vale oro.",
+      "Consejo: Don Chava vende los tacos más baratos de la ciudad y además duela durísimo. Doble respeto.",
+      "Consejo: de noche la ciudad cambia: sale gente rara a retar. Si les gana el ladrón, se lleva el 15% de sus monedas.",
+    ] },
+  { id: "c6", name: "Vecina Yola", color: "#b45cff", hat: "#b45cff", x: 49.4, y: 16.5, duelista: false, map: "ciudad",
+    line: "Vivo aquí junto a la Arena. Escucho los duelos desde mi ventana, jaja. Yo nomás platico.",
+    consejos: [
+      "Consejo: en Aurrerá el chile en nogada sale más barato que en cualquier otro lado. Cura 80 y sube el ataque.",
+      "Consejo: la Arena Ciudad tiene vitrina de trofeos. Valentina es la campeona; Regina en recepción les cuenta todo.",
+      "Consejo: guarden seguido con el botón 💾. La ciudad es grande y perderse también es parte del paseo.",
+    ] },
+  { id: "c7", name: "Skater Leo", color: "#263238", hat: "#263238", x: 38, y: 30.8, duelista: true, map: "ciudad",
+    line: "¡A duelar, bro! En el parque todos me conocen. Nivel difícil, sin miedo.",
+    consejos: ["Consejo: mi especial cuesta caro, pero cuando cae, cae como truco mal hecho: duele. Defiéndanse para cargar energía."],
+    strength: 1.02, difficulty: "Difícil", teamTier: 2 },
+  { id: "c8", name: "Doctora Inés", color: "#3fa7ff", hat: "#3fa7ff", x: 8, y: 23.2, duelista: false, map: "ciudad",
+    line: "Soy doctora, no duelista. Pero de cuidar ajolotes sí sé, y de consejos también.",
+    consejos: [
+      "Consejo médico: la vida no se regenera sola, ni en la ciudad. Ítems o el poder curativo de la carta, nada más.",
+      "Consejo: si su ajolote trae poder de curar, úsenlo una sola vez por duelo y con la energía contada.",
+      "Consejo: duerman bien en su casa del pueblo antes de la gran final. El camión tarda, pero el descanso no.",
+    ] },
+  { id: "c9", name: "Niño Bruno", color: "#ffd23f", hat: "#ffd23f", x: 27, y: 31.2, duelista: false, map: "ciudad",
+    line: "¡Yo junto estampas de la liga de la ciudad! Todavía no duelo, estoy chiquito.",
+    consejos: [
+      "Consejo: Fernanda tiene el récord en las maquinitas. Si le ganan en duelo, les da sobre raro a veces.",
+      "Consejo: en el 3B todo es barato, bueno y bonito. Mi mamá dice que ahí sí rinde el dinero.",
+      "Consejo: el semáforo de la avenida a veces trae retadores. ¡Pasa en cada esquina, neta!",
+    ] },
+  { id: "c10", name: "Abuela Chela", color: "#7b4fd0", hat: "#e63946", x: 21, y: 29.6, duelista: false, map: "ciudad",
+    line: "Vengan, siéntense en la banca tantito. Yo no peleo, pero les enseño la ciudad.",
+    consejos: [
+      "Consejo: el metro los regresa al pueblo rapidito, y la taquillera Marta sabe todos los chismes.",
+      "Consejo: coman tacos con Don Chava antes de duelar. Con la panza llena se piensa mejor, ¿eh?",
+      "Consejo: la ciudad de noche es bonita con las farolas, pero no se metan a callejones solos, muchachos.",
+    ] },
 ];
 // ---------- Easter eggs de terror ----------
 // Nadie te manda a buscarlos: no hay misión, ni objetivo, ni marcador.
@@ -113,14 +181,24 @@ const RUMORS: Record<string, string> = {
   v9: "¡Mi primo dice que en el ajolotario hay un tanque vacío que de noche hace burbujas solo! Yo no he visto nada, ¿eh? Nada de nada.",
   v3: "Una vez, de noche en el mercado, vi mi reflejo en la fuente… y había un ajolotito detrás de mí. Me volteé y nada. Seguro fue mi imaginación.",
 };
-// Rincones examinables del pueblo. La etiqueta es genérica a propósito:
-// el botón solo aparece si estás justo ahí (y de noche, en su caso).
+// Rumores de la ciudad: SOLO ya muy avanzada la historia (ver
+// interactNpc). Al principio nadie menciona nada de esto.
+const CITY_RUMORS: Record<string, string> = {
+  c10: "Dicen que en el callejón junto a la Arena, de noche, algo con branquias te sigue sin hacer ruido… ay, yo nomás repito, ¿eh? No se metan ahí solos.",
+  c3: "En mis tiempos decían que el kiosco del parque amanece con huellitas mojadas que nadie dejó. Yo nunca las vi… porque de noche no salgo, jaja.",
+  c9: "¡Mi primo dice que en el metro, ya de madrugada, pasa un tren que no está en el horario! Yo no he visto nada, ¿eh? Nada.",
+  c2: "Una vez, repartiendo de noche, en la última ventana del tren del metro vi un ajolotito dormido… y el tren ni estaba en servicio. Seguro fue el cansancio.",
+};
+// Rincones examinables. La etiqueta es genérica a propósito: el botón
+// solo aparece si estás justo ahí (y de noche, en su caso).
 const SECRET_SPOTS = [
-  { id: "sec-fuente", x: 21.5, y: 17.35, label: "Examinar la fuente", nightOnly: true },
-  { id: "sec-lago", x: 31.15, y: 27.5, label: "Escuchar junto al lago", nightOnly: true },
-  { id: "sec-piedra", x: 4.2, y: 27.6, label: "Examinar", nightOnly: false },
+  { id: "sec-fuente", map: "pueblo", x: 21.5, y: 17.35, label: "Examinar la fuente", nightOnly: true },
+  { id: "sec-lago", map: "pueblo", x: 31.15, y: 27.5, label: "Escuchar junto al lago", nightOnly: true },
+  { id: "sec-piedra", map: "pueblo", x: 4.2, y: 27.6, label: "Examinar", nightOnly: false },
+  { id: "sec-callejon", map: "ciudad", x: 50.2, y: 11.6, label: "Examinar", nightOnly: true },
+  { id: "sec-kiosco", map: "ciudad", x: 28, y: 29.3, label: "Examinar el kiosco", nightOnly: true },
 ];
-const WHO_COLOR: Record<string, string> = { Deozz: "#2196c9", Danthe: "#e63946", "???": "#3d6e8a", Lloroncita: "#3d6e8a" };
+const WHO_COLOR: Record<string, string> = { Deozz: "#2196c9", Danthe: "#e63946", "???": "#3d6e8a", Lloroncita: "#3d6e8a", "Vagóncito": "#3d6e8a", Nahualito: "#5b4b9e" };
 const dz = (text: string): Line => ({ who: "Deozz", text });
 const da = (text: string): Line => ({ who: "Danthe", text });
 const npcLine = (who: string, text: string): Line => ({ who, text });
@@ -158,6 +236,8 @@ export function App() {
   const [confirmNewGame, setConfirmNewGame] = useState(false);
   const [battleSeq, setBattleSeq] = useState(0);
   const [currentMap, setCurrentMap] = useState("pueblo");
+  // Viaje pueblo ⇄ ciudad con mini pantalla de carga (camión o metro).
+  const [travel, setTravel] = useState<{ to: string; title: string; tip: string; via: "camion" | "metro" } | null>(null);
   // Elección del ajolote inicial con Don Paco: primero Deozz, luego Danthe.
   const [starterPick, setStarterPick] = useState<{ step: 0 | 1; first: string | null } | null>(null);
 
@@ -185,12 +265,12 @@ export function App() {
   // Pantallas opacas (duelo, menú, sobre): el mundo no se ve, así que no se
   // dibuja el canvas detrás. En gama baja eso libera mucho procesador.
   const visualBlockedRef = useRef(false);
-  visualBlockedRef.current = !!(battle || menu || packQueue.length || starterPick);
+  visualBlockedRef.current = !!(battle || menu || packQueue.length || starterPick || travel);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioRef = useRef<AudioContext | null>(null);
   const bikeRef = useRef(false);
   bikeRef.current = bikeOn;
-  blockedRef.current = !!(menu || dialogue || battle || packQueue.length || starterPick);
+  blockedRef.current = !!(menu || dialogue || battle || packQueue.length || starterPick || travel);
 
   // Coloca al compañero detrás de ti y reinicia el rastro (al cargar,
   // empezar o cruzar una puerta, para que no atraviese paredes siguiéndote).
@@ -222,7 +302,7 @@ export function App() {
     } catch { /* sin audio */ }
   }, []);
 
-  // Guarda la partida COMPLETA en este teléfono (APK offline) (posición, hora, cartas,
+  // Guarda la partida COMPLETA en el servidor (posición, hora, cartas,
   // monedas, equipo, historia). Devuelve la hora del guardado o null.
   const persist = useCallback(async (): Promise<string | null> => {
     const s = saveRef.current;
@@ -267,7 +347,8 @@ export function App() {
     if (screen === "world") {
       if (battle) track = "duelo";
       else if (menu) track = "tienda";
-      else if (currentMap === "tienda" || currentMap === "mercado") track = "tienda";
+      else if (["tienda", "mercado", "oxxo", "seven", "3b", "aurrera", "tacos"].includes(currentMap)) track = "tienda";
+      else if (currentMap === "ciudad") track = musicPhase === "noche" ? "ciudad-noche" : "ciudad-dia";
       else if (currentMap !== "pueblo") track = "interior";
       else track = musicPhase === "noche" ? "pueblo-noche" : "pueblo-dia";
     } else if (screen === "title") track = "pueblo-dia";
@@ -286,11 +367,11 @@ export function App() {
   }, []);
 
   // Guardado MANUAL (botón 💾 Guardar / Ajustes), además del automático:
-  // guarda todo en este teléfono y confirma con la hora exacta.
+  // guarda todo en el servidor y confirma con la hora exacta.
   const manualSave = useCallback(async (): Promise<string | null> => {
     const label = await persist();
     if (label) { beep(1040, 0.12, "triangle"); showToast(`✓ Guardado · ${label}`); }
-    else showToast("⚠️ No se pudo guardar en este teléfono. Toca Guardar otra vez");
+    else showToast("⚠️ No se pudo guardar. Revisa tu conexión y toca Guardar otra vez");
     return label;
   }, [persist, beep, showToast]);
 
@@ -313,6 +394,57 @@ export function App() {
     if (!cur) return;
     setLeader(leaderOf(cur) === "danthe" ? "deozz" : "danthe");
   }, [setLeader]);
+
+  // Viaje entre pueblo y ciudad: mini pantalla de carga mientras el
+  // camión (o el metro) llega, y al bajar ya estás en el otro sitio,
+  // guardado. La primera llegada a la ciudad trae su diálogo de historia.
+  const travelTo = useCallback((to: "pueblo" | "ciudad", via: "camion" | "metro") => {
+    const s = saveRef.current;
+    if (!s || travel) return;
+    if (!s.giftClaimed) {
+      say([da("Primero lo primero: elige tu ajolote con Don Paco. Sin equipo no hay viaje."), dz("Cierto jaja, ni modo de ir a la ciudad con las manos vacías.")]);
+      return;
+    }
+    const tips = to === "ciudad"
+      ? ["Consejo: en el 3B y en Aurrerá los ítems salen más baratos que en el OXXO.",
+         "Consejo: Kevin, el del OXXO, es el rival amable para empezar en la ciudad.",
+         "Consejo: la Arena Ciudad está al noreste. Valentina solo acepta retos de veteranos."]
+      : ["Consejo: duerman en su casa para guardar y amanecer frescos.",
+         "Consejo: Don Paco sigue vendiendo sobres de todas las rarezas.",
+         "Consejo: el camión de regreso a la ciudad sale de esta misma parada."];
+    const tip = tips[Math.floor(Math.random() * tips.length)] as string;
+    setDialogue(null);
+    beep(392, 0.18, "triangle");
+    setTravel({
+      to, via, tip,
+      title: via === "metro" ? "🚇 Metro a Xochimilquito…" : to === "ciudad" ? "🚌 Camión a Ciudad Ajolotepec…" : "🚌 Camión a Xochimilquito…",
+    });
+    const firstCity = to === "ciudad" && (s.cityVisits ?? 0) === 0;
+    window.setTimeout(() => {
+      const stop = BUS_STOPS[to] ?? { x: 21.5, y: 17.5 };
+      posRef.current = { map: to, x: stop.x, y: stop.y + 0.9 };
+      setCurrentMap(to);
+      facingRef.current = "down";
+      resetFollower();
+      teleportCdRef.current = 1;
+      eventTimerRef.current = 30;
+      setTravel(null);
+      updateSave((x) => { if (to === "ciudad") x.cityVisits = (x.cityVisits ?? 0) + 1; }, true);
+      beep(660, 0.14, "triangle");
+      if (firstCity) {
+        say([
+          dz("¡Llegamos a la ciudad, Danthe! Mira eso: OXXO, 7-Eleven, 3B, Aurrerá… ¡todo junto!"),
+          da("Ciudad Ajolotepec. Avenidas, parque con kiosco, metro, maquinitas y una Arena. Y una liga de duelistas propia, según el letrero."),
+          dz("Jaja, ¿aquí también duelan en cada esquina?"),
+          da("Casi. Kevin en el OXXO es el amable; Fernanda en las maquinitas y Don Chava en los tacos ya son serios. La campeona se llama Valentina."),
+          dz("Va. Primero a pasear, comprar algo y luego a duelar. ¡La ciudad es nuestra, bro!"),
+          da("Con estrategia, Deozz. Y recuerda: el camión de regreso sale de esta parada, y el metro también nos lleva al pueblo."),
+        ]);
+      } else {
+        showToast(to === "ciudad" ? "🏙️ Ciudad Ajolotepec · ✓ Guardado" : "🏡 Pueblo Xochimilquito · ✓ Guardado");
+      }
+    }, 1500);
+  }, [travel, say, beep, resetFollower, updateSave, showToast]);
 
   useEffect(() => {
     (async () => {
@@ -345,7 +477,7 @@ export function App() {
     clockRef.current = 9 * 60; setClockUi(9 * 60);
     rainRef.current = false; setRainUi(false);
     setBikeOn(false);
-    setMenu(null); setBattle(null); setPackQueue([]); setStarterPick(null);
+    setMenu(null); setBattle(null); setPackQueue([]); setStarterPick(null); setTravel(null);
     setConfirmNewGame(false);
     npcStateRef.current.clear();
     eventTimerRef.current = 35;
@@ -372,7 +504,7 @@ export function App() {
 
   const exitGame = async () => {
     const label = await persist();
-    if (!label) { showToast("⚠️ No se pudo guardar en este teléfono, por eso no saliste. Inténtalo otra vez"); return; }
+    if (!label) { showToast("⚠️ No se pudo guardar, por eso no saliste. Revisa tu conexión e inténtalo otra vez"); return; }
     setMenu(null);
     setScreen("exited");
   };
@@ -499,6 +631,10 @@ export function App() {
         s.coins += cfg.coins; s.wins += 1;
         if (cfg.rivalId && !s.beatenRivals.includes(cfg.rivalId)) s.beatenRivals.push(cfg.rivalId);
         if (cfg.rivalId === "campeona") s.championBeaten = true;
+        const inCity = (cfg.rivalId && CITY_RIVAL_IDS.includes(cfg.rivalId))
+          || cfg.scene?.map === "ciudad"
+          || ["oxxo", "seven", "3b", "aurrera", "metro", "maquinitas", "tacos", "arena-ciudad"].includes(cfg.scene?.map ?? "");
+        if (inCity) s.cityWins = (s.cityWins ?? 0) + 1;
       } else if (outcome === "lose") {
         s.losses += 1;
         if (cfg.kind === "ladron") { stolen = Math.min(s.coins, Math.max(0, Math.round(s.coins * 0.15))); s.coins -= stolen; }
@@ -508,6 +644,10 @@ export function App() {
     const lines: Line[] = outcome === "win"
       ? [npcLine(cfg.name, cfg.winLine), dz(`¡Ganamos ${cfg.coins} monedas! 🪙`), da("Victoria registrada y guardada automáticamente. Como debe ser.")]
       : [npcLine(cfg.name, cfg.loseLine), dz(stolen > 0 ? `Nos robaron ${stolen} monedas… alv, a recuperarlas duelando.` : "Perdimos, pero no pasa nada. A mejorar las cartas y volver.")];
+    if (outcome === "win" && cfg.rivalId === "valentina") {
+      lines.push(dz("¡CAMPEONES DE LA CIUDAD, BRO! Del pueblito a la gran ciudad jaja."));
+      lines.push(da("Pueblo y ciudad. Esto ya no es suerte, Deozz: es estrategia… y un poco de tu locura."));
+    }
     if (outcome === "win" && saveRef.current) {
       const after = storyProgress(saveRef.current);
       for (const m of STORY_MILESTONES) {
@@ -518,13 +658,19 @@ export function App() {
             cap2: [da("Nueva mecánica: las fusiones. En duelo, abre Ítems y usa la Fusión de Río por 4⚡: tu ajolote activo se fusiona con uno de la banca y suma vida y ataque."),
                    dz("¡O sea que nos volvemos un ajolote gigante! Eso sí me gusta jaja.")],
             cap3: [da("Nueva mecánica: la evolución. Un ajolote nivel 3 o más puede evolucionar desde Colección, tocando su carta. Cuesta monedas y sube sus stats 18%."),
-                   dz("A evolucionar a los favoritos, pues. Sin prisa, uno por uno.")],
+                   dz("A evolucionar a los favoritos, pues. Sin prisa, uno por uno."),
+                   da("Y ojo: ya podemos tomar el camión a Ciudad Ajolotepec. La parada está al sur del pueblo, junto a la calle grande."),
+                   dz("¿Ciudad? ¡Órale! OXXO, metro, maquinitas… cuando quieras vamos, bro.")],
             cap4: [da("La Fusión Sol y Luna es más poderosa que la de Río. Y Ximena ya aceptará nuestro reto en el Centro de Duelos."),
                    dz("La campeona nos espera… pero primero a prepararnos bien jaja.")],
             cap5: [da("Evolución II desbloqueada: un ajolote nivel 5 ya evolucionado puede evolucionar otra vez, con otro +18% de stats."),
                    dz("Ya somos veteranos del pueblo, bro.")],
-            final: [da("Historia terminada. Modo libre: duelen, coleccionen, evolucionen y usen la Fusión Ancestral sin límite."),
-                    dz("¡Modo libre, bro! A seguir duelando y coleccionando sin límite jaja.")],
+            cap6: [da("La liga de Ciudad Ajolotepec ya nos respeta. Rodrigo en el metro y Camila en la avenida son el siguiente escalón."),
+                   dz("¡La ciudad ya sabe quiénes somos, bro! A seguir subiendo.")],
+            cap7: [da("Valentina, campeona de la ciudad, ya acepta nuestro reto en la Arena Ciudad. Equipo de campeonato, Deozz."),
+                   dz("La gran final urbana… a prepararnos con ítems y todo, we.")],
+            final: [da("Historia del pueblo terminada. Modo libre: duelen, coleccionen, evolucionen y usen la Fusión Ancestral sin límite. Y la ciudad sigue abierta, con su propia campeona."),
+                    dz("¡Modo libre, bro! Y si nos aburrimos, camión a la ciudad jaja.")],
           };
           lines.push(...(explain[m.id] ?? [dz("¡Eso! Cada vez más fuertes jaja.")]));
         }
@@ -551,6 +697,50 @@ export function App() {
       [...centro.map((r) => ({ label: `⚔️ ${r.name} — ${r.title}`, fn: () => interactNpcRef.current("rival", r.id) })),
        { label: "Cancelar", fn: () => setDialogue(null) }]);
   }, [say]);
+
+  const arenaCiudadChoices = useCallback(() => {
+    const city = RIVALS.filter((r) => CITY_RIVAL_IDS.includes(r.id));
+    say([da("Liga de Ciudad Ajolotepec. Cada quien en su sitio: Kevin en el OXXO, Fernanda en las maquinitas, Don Chava en los tacos, Rodrigo en el metro, Camila en la avenida y Valentina aquí en la Arena.")],
+      [...city.map((r) => ({ label: `⚔️ ${r.name} — ${r.title}`, fn: () => interactNpcRef.current("rival", r.id) })),
+       { label: "Cancelar", fn: () => setDialogue(null) }]);
+  }, [say]);
+
+  // Comprar un ítem en una tienda de la ciudad: se suma a tu colección
+  // y se guarda al instante, igual que un sobre.
+  const buyStoreItem = useCallback((storeId: string, cardId: string, price: number, seller: string) => {
+    const s = saveRef.current;
+    const card = CARD_MAP.get(cardId);
+    if (!s || !card) return;
+    if (s.coins < price) {
+      say([npcLine(seller, `Ese cuesta ${price} monedas y traen ${s.coins}. A duelar un rato y vuelven, ¿va?`), dz("Ni modo jaja, a juntar monedas.")]);
+      return;
+    }
+    updateSave((x) => {
+      x.coins -= price;
+      const owned = x.collection[cardId] ?? { count: 0, level: 1 };
+      owned.count += 1;
+      x.collection[cardId] = owned;
+      x.cityBuys = (x.cityBuys ?? 0) + 1;
+    }, true);
+    beep(1180, 0.12, "triangle");
+    showToast(`${card.icon} ${card.name} comprado por ${price}🪙 · ✓ Guardado`);
+    void storeId;
+  }, [say, updateSave, beep, showToast]);
+
+  const shopChoices = useCallback((storeId: string, seller: string, greeting: string, consejo: string) => {
+    const items = STORE_ITEMS[storeId] ?? [];
+    say([npcLine(seller, greeting)], [
+      ...items.map((it) => {
+        const card = CARD_MAP.get(it.cardId) as CardDef;
+        return {
+          label: `${card.icon} ${card.name} — ${it.price}🪙`,
+          fn: () => buyStoreItem(storeId, it.cardId, it.price, seller),
+        };
+      }),
+      { label: "💬 Pedir un consejo", fn: () => say([npcLine(seller, consejo), dz("Anotado jaja, eso sí ayuda."), da("Información útil. La guardo en mi estrategia.")]) },
+      { label: "Irse", fn: () => setDialogue(null) },
+    ]);
+  }, [say, buyStoreItem]);
 
   const interactNpc = useCallback((kind: string, id: string) => {
     const s = saveRef.current;
@@ -583,10 +773,68 @@ export function App() {
         [{ label: "🧺 Vender repetidas", fn: () => { setDialogue(null); setMenu("tienda"); } }, { label: "Irse", fn: () => setDialogue(null) }]);
       return;
     }
+    // ---------- Tiendas y gente de la ciudad ----------
+    if (id === "cajera-oxxo") {
+      shopChoices("oxxo", "Cajera Brenda", "¡Hola! Bienvenidos al OXXO. ¿Van a llevar algo? Kevin anda por ahí, siempre quiere duelar.",
+        "Consejo: aquí todo está a la mano, pero en el 3B sale más barato. Kevin es el rival amable de la ciudad, por si empiezan.");
+      return;
+    }
+    if (id === "cajero-seven") {
+      shopChoices("seven", "Cajero Diego", "Buenas, bienvenidos al 7-Eleven. Café, sándwiches e ítems de duelo, todo en un solo lugar.",
+        "Consejo: el pan de muerto revive a un ajolote caído. Guárdenlo para el final de los duelos difíciles.");
+      return;
+    }
+    if (id === "lety") {
+      shopChoices("3b", "Doña Lety", "¡Pásenle, muchachos! Aquí todo es barato, bueno y bonito, como dice el letrero.",
+        "Consejo: comparen precios, jóvenes. El mismo taco aquí cuesta menos que en el OXXO. Así rinde el dinero del duelo.");
+      return;
+    }
+    if (id === "aurelio") {
+      shopChoices("aurrera", "Don Aurelio", "Bienvenidos a Bodega Aurrerá. Despensa, ofertas e ítems de duelo a precio de bodega.",
+        "Consejo: el chile en nogada cura 80 y sube el ataque. Aquí es donde más barato sale, palabra de bodeguero.");
+      return;
+    }
+    if (id === "pili") {
+      shopChoices("tacos", "Mesera Pili", "¡Pásenle! Don Chava está en la plancha. ¿Tacos con todo? También vendemos ítems para el duelo.",
+        "Consejo: Don Chava duela durísimo, pero primero coman. Con la panza llena se piensa mejor la estrategia.");
+      return;
+    }
+    if (id === "taquillera") {
+      const storyNow = storyProgress(s);
+      say([npcLine("Taquillera Marta", "Buenas. El tren de aquí los lleva de regreso a Xochimilquito. Rodrigo, el capitán, anda en el andén retando gente.")],
+        [{ label: "🚇 Tomar el tren al pueblo", fn: () => travelTo("pueblo", "metro") },
+         { label: "💬 Pedir un consejo", fn: () => {
+             if (storyNow.beaten >= 6 && storyNow.cityBeaten >= 2 && Math.random() < 0.5) {
+               say([npcLine("Taquillera Marta", "Entre nos… de madrugada a veces se escucha un tren que no está en el horario. Yo no he visto nada, ¿eh?"), dz("…¿Escuchaste eso, Danthe?"), da("Rumores sin evidencia. Aunque… anótalo, por si acaso.")]);
+             } else {
+               say([npcLine("Taquillera Marta", "Consejo: el metro es el regreso rápido al pueblo. Y si van a la Arena, lleven ítems: Valentina no perdona."), dz("Anotado jaja.")]);
+             }
+           } },
+         { label: "Irse", fn: () => setDialogue(null) }]);
+      return;
+    }
+    if (id === "chicles") {
+      say([npcLine("El Chicles", "¡Qué onda! Fichas, maquinitas y el récord de Fernanda en la pared. ¿Juegan una? Cuesta 20 monedas.")],
+        [{ label: "🕹️ Jugar una maquinita (20🪙)", fn: () => interactZoneRef.current("arcade") },
+         { label: "💬 Pedir un consejo", fn: () => say([npcLine("El Chicles", "Consejo: Fernanda duela como juega: rápido y sin piedad. Lleven tipos mezclados y un ítem de curación."), da("Información útil. La guardo en mi estrategia.")]) },
+         { label: "Irse", fn: () => setDialogue(null) }]);
+      return;
+    }
+    if (id === "regina") {
+      say([npcLine("Regina", "Bienvenidos a la Arena Ciudad. Valentina es nuestra campeona. ¿Quieren ver la liga completa?")],
+        [{ label: "⚔️ Ver la liga de la ciudad", fn: () => arenaCiudadChoices() }, { label: "Irse", fn: () => setDialogue(null) }]);
+      return;
+    }
     const rival = RIVALS.find((r) => r.id === id);
     if (rival) {
       if (rival.id === "campeona" && s.beatenRivals.length < 4 && !s.championBeaten) {
         say([npcLine("Ximena", "Soy la campeona. Primero derroten a 4 rivales del pueblo y luego hablamos."), da(`Llevamos ${s.beatenRivals.length} de 4. A seguir duelando.`), dz("Va, campeona, espéranos tantito jaja.")]);
+        return;
+      }
+      if (rival.id === "valentina" && storyProgress(s).beaten < 11 && !s.beatenRivals.includes("valentina")) {
+        say([npcLine("Valentina", "Soy la campeona de la ciudad. Primero derroten a 11 rivales entre pueblo y ciudad, y luego hablamos de la gran final."),
+             da(`Llevamos ${storyProgress(s).beaten} de 11. La liga de la ciudad nos espera: Kevin, Fernanda, Don Chava, Rodrigo y Camila.`),
+             dz("Va, campeona, espéranos tantito jaja. ¡A subir de nivel!")]);
         return;
       }
       say([npcLine(rival.name, rival.intro)], [
@@ -614,7 +862,17 @@ export function App() {
         : rawConsejo;
       const platicar = () => {
         // Rumores de terror: solo ya avanzada la historia y de vez en
-        // cuando, sin que nadie te mande a investigar nada.
+        // cuando, sin que nadie te mande a investigar nada. Los de la
+        // ciudad salen MUCHO después (6+ rivales y liga empezada).
+        const cityRumor = CITY_RUMORS[vecino.id];
+        if (cityRumor && storyNow.beaten >= 6 && storyNow.cityBeaten >= 2 && Math.random() < 0.5) {
+          say([
+            npcLine(vecino.name, cityRumor),
+            dz("…¿Escuchaste eso, Danthe?"),
+            da("Rumores sin evidencia. Aunque… anótalo, por si acaso."),
+          ]);
+          return;
+        }
         const rumor = RUMORS[vecino.id];
         if (rumor && storyNow.beaten >= 1 && Math.random() < 0.5) {
           say([
@@ -651,7 +909,7 @@ export function App() {
         { label: "Irse", fn: () => setDialogue(null) },
       ]);
     }
-  }, [say, beep, updateSave, applyPack, rivalBattle, startBattle, arenaChoices]);
+  }, [say, beep, updateSave, applyPack, rivalBattle, startBattle, arenaChoices, arenaCiudadChoices, shopChoices, travelTo]);
   const interactNpcRef = useRef(interactNpc);
   interactNpcRef.current = interactNpc;
 
@@ -724,9 +982,88 @@ export function App() {
         }
         break;
       case "pond": say([dz("El estanque central… aquí los ajolotes viven felices."), da("Agua limpia, plantas, silencio. Perfecto para pensar estrategias.")]); break;
+      // ---------- Zonas de la ciudad ----------
+      case "shop-oxxo": interactNpc("npc", "cajera-oxxo"); break;
+      case "shop-seven": interactNpc("npc", "cajero-seven"); break;
+      case "shop-3b": interactNpc("npc", "lety"); break;
+      case "shop-aurrera": interactNpc("npc", "aurelio"); break;
+      case "shop-tacos": interactNpc("npc", "pili"); break;
+      case "taquilla": interactNpc("npc", "taquillera"); break;
+      case "fichas": interactNpc("npc", "chicles"); break;
+      case "recepcion-ciudad": interactNpc("npc", "regina"); break;
+      case "arena-ciudad": arenaCiudadChoices(); break;
+      case "fridge": say([dz("Refrescos bien fríos… se me antoja uno jaja."), da("La cajera vende ítems de duelo en la caja. Esto nomás es para antojar.")]); break;
+      case "gondola": say([dz("¡Mira los precios! Aquí sí rinde el dinero."), da("Comparar tiendas es estrategia también, Deozz.")]); break;
+      case "trompo": say([dz("Ese trompo al pastor se ve buenísimo… con piña y todo."), da("Don Chava lleva 30 años. Su equipo de ajolotes también, cuidado.")]); break;
+      case "arcade": {
+        if (s.coins < 20) {
+          say([dz("Cuesta 20 monedas la ficha… y traemos menos jaja."), da("A duelar primero. Las maquinitas no se van a ir.")]);
+          break;
+        }
+        updateSave((x) => { x.coins -= 20; }, true);
+        const roll = Math.random();
+        if (roll < 0.18) {
+          const reveal = applyPack("comun", "🕹️ ¡Premio de la maquinita!");
+          say([dz("¡LE ATINÉ! ¡La maquinita soltó un sobre!"), da("Probabilidad baja, recompensa alta. Hoy es nuestro día.")],
+            undefined, () => setPackQueue((q) => [...q, reveal]));
+        } else if (roll < 0.55) {
+          const prize = 25 + Math.floor(Math.random() * 36);
+          updateSave((x) => { x.coins += prize; }, true);
+          beep(1240, 0.18, "triangle");
+          say([dz(`¡Ganamos ${prize} monedas en la maquinita!`), da("Saldo positivo. No siempre pasa, que conste.")]);
+        } else {
+          beep(220, 0.2, "sawtooth");
+          say([dz("Game over… la maquinita se quedó nuestras 20 monedas jaja."), da("Fernanda tiene el récord por algo. A practicar duelando mejor.")]);
+        }
+        break;
+      }
+      case "anden": {
+        const storyNow = storyProgress(s);
+        if (night && storyNow.beaten >= 6 && storyNow.cityBeaten >= 2 && hasSecret(s, "pista-callejon") && !hasSecret(s, "pista-metro") && !hasSecret(s, "vagoncito")) {
+          markSecret("pista-metro");
+          say([
+            dz("¿Escuchaste? Como un tren llegando… pero el andén está vacío."),
+            da("Y mira el letrero de horarios: el último tren salió hace horas. Esto no debería estar pasando."),
+            dz("Primero el callejón, ahora el metro… Danthe, la ciudad también tiene su fantasma."),
+            da("Lógico. Si vuelve a pasar, será junto al tren dormido. De noche, claro."),
+          ]);
+        } else if (night && hasSecret(s, "pista-metro") && !hasSecret(s, "vagoncito")) {
+          say([dz("El andén está en silencio… pero el tren dormido se siente despierto."), da("Acércate al tren. Con cuidado, Deozz.")]);
+        } else {
+          say([dz("El andén del metro… huele a ciudad y a prisa."), da("El tren de aquí nos regresa al pueblo cuando queramos.")]);
+        }
+        break;
+      }
+      case "tren": {
+        const storyNow = storyProgress(s);
+        if (night && storyNow.beaten >= 6 && storyNow.cityBeaten >= 2 && hasSecret(s, "pista-metro") && !hasSecret(s, "vagoncito")) {
+          updateSave((x) => {
+            if (!(x.secrets ?? []).includes("vagoncito")) x.secrets = [...(x.secrets ?? []), "vagoncito"];
+            const owned = x.collection[METRO_ID] ?? { count: 0, level: 1 };
+            if (owned.count < 1) owned.count = 1;
+            x.collection[METRO_ID] = owned;
+          }, true);
+          beep(262, 0.35, "sine");
+          say([
+            npcLine("???", "…¿ya llegamos?"),
+            dz("¡En la última ventana! Es un ajolote… dormido en el tren que no existe."),
+            da("Translúcido, branquias brillantes. Otro fantasma, Deozz. La ciudad también guarda los suyos."),
+            dz("Oye… ¿quieres venir con nosotros? Duelamos, comemos tacos, nadie viaja solo."),
+            npcLine("Vagóncito", "…va. Pero yo elijo la estación."),
+            da("Bienvenido, Vagóncito. Tipo Fantasma, exótico. Esto no sale en ningún sobre."),
+          ], undefined, () => {
+            setPackQueue((q) => [...q, { label: "🚇 ¡Vagóncito se unió a tu colección!", cards: [METRO_ID], newFlags: [true] }]);
+          });
+        } else {
+          travelTo("pueblo", "metro");
+        }
+        break;
+      }
       default: break;
     }
-  }, [beep, interactNpc, arenaChoices, say, persist, showToast, markSecret]);
+  }, [beep, interactNpc, arenaChoices, arenaCiudadChoices, say, persist, showToast, markSecret, updateSave, applyPack, travelTo]);
+  const interactZoneRef = useRef(interactZone);
+  interactZoneRef.current = interactZone;
 
   // Rincones secretos del pueblo (fuente, lago, piedra). La cadena de
   // pistas es: veladora en la fuente → llanto en el lago → tanque vacío
@@ -761,6 +1098,65 @@ export function App() {
           dz("Alv… ¿seguimos las huellas o nos hacemos los que no vimos nada?"),
           da("Lógicamente, seguirlas. Con cuidado."),
         ]);
+      }
+      return;
+    }
+    if (id === "sec-callejon" || id === "sec-kiosco") {
+      // Secretos de la ciudad: MUY avanzada la historia. Antes de eso
+      // son rincones normales, sin ninguna pista de que escondan algo.
+      const storyNow = storyProgress(s);
+      const late = storyNow.beaten >= 6 && storyNow.cityBeaten >= 2;
+      if (id === "sec-kiosco") {
+        if (!late || !hasSecret(s, "pista-callejon")) {
+          say([dz("El kiosco del parque. Bonito para sentarse a ver la ciudad."), da("Y para pensar estrategias. Nada raro por aquí.")]);
+        } else if (!hasSecret(s, "pista-kiosco")) {
+          markSecret("pista-kiosco");
+          say([
+            dz("Mira el piso del kiosco… huellitas mojadas, chiquitas, como de ajolote. En plena ciudad."),
+            da("Van del parque hacia el callejón junto a la Arena. Lo que sea que nos siguió, duerme ahí."),
+            dz("¿Volvemos al callejón de noche, we? …Va, pero tú vas primero."),
+            da("Negativo. Vamos juntos, como siempre."),
+          ]);
+        } else {
+          say([dz("Las huellitas siguen yendo hacia el callejón…"), da("De noche se resuelve esto, Deozz.")]);
+        }
+        return;
+      }
+      // sec-callejon
+      if (hasSecret(s, "nahualito")) {
+        say([dz("El callejón está tranquilo esta noche."), da("Nahualito ya no sigue a nadie en silencio. Ahora duela con nosotros.")]);
+      } else if (!late) {
+        say([dz("Un callejón junto a la Arena. Huele a tacos y a ciudad."), da("Nada raro. Sigamos paseando, Deozz.")]);
+      } else if (!hasSecret(s, "pista-callejon")) {
+        markSecret("pista-callejon");
+        say([
+          dz("¿Viste eso? Dos ojitos junto al contenedor… y se apagaron cuando miré."),
+          da("Y hay huellitas mojadas saliendo del callejón, rumbo al parque. Como las del lago, pero en la ciudad."),
+          dz("Alv… ¿seguimos las huellas o nos hacemos los que no vimos nada?"),
+          da("Lógicamente, seguirlas. Con cuidado. El kiosco del parque es el siguiente paso."),
+        ]);
+      } else if (!hasSecret(s, "pista-kiosco")) {
+        say([dz("Los ojitos otra vez… pero se alejan hacia el parque."), da("Primero el kiosco, Deozz. De noche, claro.")]);
+      } else if (!hasSecret(s, "pista-metro")) {
+        say([dz("Aquí duerme algo… pero todavía no se deja ver. Como si esperara otra señal."), da("La ciudad guarda sus secretos por partes. Sigamos avanzando y volvemos.")]);
+      } else {
+        updateSave((x) => {
+          if (!(x.secrets ?? []).includes("nahualito")) x.secrets = [...(x.secrets ?? []), "nahualito"];
+          const owned = x.collection[NAHUAL_ID] ?? { count: 0, level: 1 };
+          if (owned.count < 1) owned.count = 1;
+          x.collection[NAHUAL_ID] = owned;
+        }, true);
+        beep(196, 0.4, "sine");
+        say([
+          npcLine("???", "…¿ya me vieron?"),
+          dz("¡Ahí está! Un ajolote oscuro, con branquias moradas brillando en el callejón."),
+          da("Tipo Sombra, exótico. Nos siguió desde el parque sin hacer ruido. Un nahualito de ciudad."),
+          dz("Oye… ¿quieres venir con nosotros? Duelamos, comemos tacos, nadie se queda solo en un callejón."),
+          npcLine("Nahualito", "…va. Pero de noche yo manejo."),
+          da("Bienvenido, Nahualito. Esto no sale en ningún sobre."),
+        ], undefined, () => {
+          setPackQueue((q) => [...q, { label: "🌑 ¡Nahualito se unió a tu colección!", cards: [NAHUAL_ID], newFlags: [true] }]);
+        });
       }
       return;
     }
@@ -828,8 +1224,9 @@ export function App() {
     if (!t) return;
     if (t.kind === "zone") interactZone(t.id);
     else if (t.kind === "secret") interactSecret(t.id);
+    else if (t.kind === "travel") travelTo(t.id === "ciudad" ? "ciudad" : "pueblo", "camion");
     else interactNpc(t.kind, t.id);
-  }, [menu, packQueue.length, starterPick, dialogue, dlgIdx, advanceDialogue, interactNpc, interactZone, interactSecret, beep]);
+  }, [menu, packQueue.length, starterPick, dialogue, dlgIdx, advanceDialogue, interactNpc, interactZone, interactSecret, beep, travelTo]);
 
   // Botón B: cancelar, rechazar un duelo, cerrar menús y diálogos y
   // volver atrás. Solo los duelos y los menús de cartas son táctiles;
@@ -847,7 +1244,7 @@ export function App() {
     if (dialogue) {
       const choices = dialogue.choices;
       if (choices && dlgIdx >= dialogue.lines.length - 1) {
-        const reject = choices.find((ch) => /irse|cancelar|corriendo|rechazar|mejor no|volver/i.test(ch.label));
+        const reject = choices.find((ch) => /irse|cancelar|corriendo|rechazar|mejor no|volver|seguir caminando|no gracias/i.test(ch.label));
         if (reject) { reject.fn(); return; }
         if (!dialogue.onDone) { setDialogue(null); return; }
         return;
@@ -865,6 +1262,92 @@ export function App() {
     const s = saveRef.current;
     if (!s || s.team.length === 0) return;
     const night = phaseOf(clockRef.current) === "noche";
+    // ---------- Eventos de la ciudad ----------
+    // Cada sitio tiene lo suyo: semáforo, vendedor ambulante, mariachi,
+    // payaso del parque y, de noche, el ladrón de la avenida.
+    if (posRef.current.map === "ciudad") {
+      const roll = Math.random();
+      const cityTier = s.wins >= 16 ? 3 : s.wins >= 9 ? 2 : 1;
+      if (night && roll < 0.4) {
+        say([
+          npcLine("Ladrón", "¡Alto ahí, forasteros! Denme sus monedas… o duelamos por ellas, jaja."),
+          dz("¿También en la ciudad hay ladrones duelistas? Alv jaja."),
+          da("Si perdemos se lleva el 15% de nuestras monedas. A ganar, pues."),
+        ], [
+          { label: "⚔️ ¡A duelar, ratero!", fn: () => startBattle({
+              name: "Ladrón nocturno", title: "Ratero de la avenida",
+              teamIds: rivalTeam({ ...(RIVALS[0] as Rival), tier: cityTier, teamSize: 3 }),
+              enemyLevel: 1 + Math.min(4, Math.floor(s.wins / 5)), coins: 70 + Math.floor(Math.random() * 60),
+              pack: Math.random() < 0.4 ? "raro" : null, kind: "ladron",
+              winLine: "¡Ay! Está bien, me voy… la ciudad los respeta.", loseLine: "Jeje, gracias por las monedas, forasteros.", canFlee: true,
+              strength: s.wins >= 14 ? 1.05 : 0.95, difficulty: s.wins >= 14 ? "Muy difícil" : "Difícil", heals: s.wins >= 8, enemyEvo: s.wins >= 14 ? 1 : 0,
+            }) },
+          { label: "🏃 Salir corriendo", fn: () => { setDialogue(null); showToast("Escaparon del ladrón 🏃"); } },
+        ]);
+        return;
+      }
+      if (roll < 0.34) {
+        const names = ["Retador Iván", "Retadora Paula", "Retador Santi", "Retadora Luna"];
+        const name = names[Math.floor(Math.random() * names.length)] as string;
+        say([
+          npcLine(name, "¡Eh! En este semáforo todos duelan mientras cambia la luz. ¿Un duelo rápido, forasteros?"),
+          dz("¡Va! En la ciudad hasta el tráfico duela jaja."),
+        ], [
+          { label: "⚔️ Aceptar el duelo", fn: () => startBattle({
+              name, title: "Retador del semáforo",
+              teamIds: rivalTeam({ ...(RIVALS[0] as Rival), tier: cityTier, teamSize: 3 }),
+              enemyLevel: 1 + Math.min(4, Math.floor(s.wins / 6)), coins: 55 + Math.floor(Math.random() * 50),
+              pack: Math.random() < 0.35 ? "poco" : null, kind: "retador",
+              winLine: "¡Qué buen duelo! Cambió la luz, nos vemos.", loseLine: "Jeje, practiquen y vuelvan al semáforo.", canFlee: true,
+              strength: s.wins >= 14 ? 1.02 : 0.95, difficulty: s.wins >= 14 ? "Muy difícil" : "Difícil", heals: s.wins >= 10, enemyEvo: s.wins >= 16 ? 1 : 0,
+            }) },
+          { label: "Mejor no", fn: () => setDialogue(null) },
+        ]);
+        return;
+      }
+      if (roll < 0.55) {
+        say([
+          npcLine("Vendedora ambulante", "¡Lleve, lleve! Tacos de canasta y agua de jamaica para el duelo, baratitos, joven."),
+          dz("Huele buenísimo… ¿compramos algo, Danthe?"),
+        ], [
+          { label: "🌮 Taco de canasta — 28🪙", fn: () => buyStoreItem("ambulante", "item-taco", 28, "Vendedora ambulante") },
+          { label: "🥤 Agua de jamaica — 24🪙", fn: () => buyStoreItem("ambulante", "item-agua", 24, "Vendedora ambulante") },
+          { label: "No gracias", fn: () => setDialogue(null) },
+        ]);
+        return;
+      }
+      if (roll < 0.75) {
+        say([
+          npcLine("Mariachi", "🎺 ¡Una cancioncita para los duelistas del pueblo! Si les gusta, cooperan con lo que gusten."),
+          dz("¡Échale, mariachi! Esto sí es ciudad jaja."),
+        ], [
+          { label: "🎺 Cooperar 15🪙", fn: () => {
+              const cur = saveRef.current;
+              if (!cur || cur.coins < 15) { say([dz("No traemos ni para la canción jaja. A duelar primero.")]); return; }
+              const lucky = Math.random() < 0.3;
+              updateSave((x) => { x.coins -= 15; if (lucky) x.coins += 60; }, true);
+              beep(880, 0.2, "triangle");
+              say(lucky
+                ? [npcLine("Mariachi", "¡Gracias, jóvenes! Tomen, un cliente dejó esto para ustedes."), dz("¡Nos regalaron 60 monedas! La música paga, bro.")]
+                : [npcLine("Mariachi", "🎶 ¡Y que vivan los ajolotes…! Gracias por cooperar, jóvenes."), dz("Qué bonita canción. Valió cada moneda jaja.")]);
+            } },
+          { label: "Seguir caminando", fn: () => setDialogue(null) },
+        ]);
+        return;
+      }
+      say([
+        npcLine("Payaso del parque", "¡Jóvenes! Un truco rápido: piensen un número… ya sé, mejor un consejo de duelo, ¿va?"),
+        da("Consejo gratis del parque. Escuchemos, Deozz."),
+      ], [
+        { label: "💬 Escuchar el consejo", fn: () => say([
+            npcLine("Payaso del parque", "Consejo: en la Arena, Valentina trae equipo legendario y exótico. Sin evolución II y sin ítems, ni se acerquen, jaja."),
+            dz("Anotado, payaso. A prepararnos bien."),
+          ]) },
+        { label: "Seguir caminando", fn: () => setDialogue(null) },
+      ]);
+      return;
+    }
+    // ---------- Eventos del pueblo (los de siempre) ----------
     const thief = Math.random() < (night ? 0.55 : 0.22);
     if (thief) {
       say([
@@ -900,7 +1383,7 @@ export function App() {
         { label: "Mejor no", fn: () => setDialogue(null) },
       ]);
     }
-  }, [say, startBattle, showToast]);
+  }, [say, startBattle, showToast, buyStoreItem, updateSave, beep]);
   const randomEventRef = useRef(randomEvent);
   randomEventRef.current = randomEvent;
 
@@ -1010,7 +1493,7 @@ export function App() {
       if (keys.has("arrowup") || keys.has("w")) { my -= 1; keyMove = true; }
       if (keys.has("arrowdown") || keys.has("s")) { my += 1; keyMove = true; }
       const mag = Math.hypot(mx, my);
-      const onBike = bikeRef.current && s.hasBike && posRef.current.map === "pueblo";
+      const onBike = bikeRef.current && s.hasBike && isOutdoor(posRef.current.map);
       // Zona muerta chiquita (antes 0.18): con empujar ~4 px el personaje
       // ya arranca, sin tener que hundir el pulgar en el joystick.
       const wantsMove = mag > 0.09 && !blockedRef.current;
@@ -1070,7 +1553,7 @@ export function App() {
             if (trail.length > 140) trail.splice(0, trail.length - 140);
           }
         }
-        if (wantsMove && p.map === "pueblo" && s.giftClaimed) {
+        if (wantsMove && isOutdoor(p.map) && s.giftClaimed) {
           eventTimerRef.current -= STEP;
           if (eventTimerRef.current <= 0) {
             eventTimerRef.current = 75 + Math.random() * 60;
@@ -1081,8 +1564,8 @@ export function App() {
         teleportCdRef.current -= STEP;
         if (teleportCdRef.current <= 0 && !blockedRef.current) {
           const cur = posRef.current;
-          if (cur.map === "pueblo") {
-            for (const b of BUILDINGS) {
+          if (isOutdoor(cur.map)) {
+            for (const b of outdoorBuildings(cur.map)) {
               const d = doorOf(b);
               if (Math.hypot(cur.x - d.x, cur.y - d.y) < 0.62) {
                 const inter = INTERIORS[b.id];
@@ -1101,10 +1584,11 @@ export function App() {
           } else {
             const inter = INTERIORS[cur.map];
             if (inter && cur.y > inter.h - 0.95 && Math.abs(cur.x - inter.w / 2) < 1.1) {
-              const b = BUILDINGS.find((x) => x.id === cur.map);
+              const b = ALL_BUILDINGS.find((x) => x.id === cur.map);
               if (b) {
                 const d = doorOf(b);
-                posRef.current = { map: "pueblo", x: d.x, y: d.y + 0.9 }; setCurrentMap("pueblo");
+                const home = buildingHomeMap(b.id);
+                posRef.current = { map: home, x: d.x, y: d.y + 0.9 }; setCurrentMap(home);
                 facingRef.current = "down";
                 resetFollower();
                 teleportCdRef.current = 1;
@@ -1202,16 +1686,30 @@ export function App() {
         const dist = Math.hypot(posRef.current.x - n.x, posRef.current.y - n.y);
         if (dist < bestDist) { bestDist = dist; target = { kind: n.kind, id: n.id, label: `Hablar con ${n.name}` }; }
       }
-      const inter = posRef.current.map !== "pueblo" ? INTERIORS[posRef.current.map] : undefined;
+      const inter = !isOutdoor(posRef.current.map) ? INTERIORS[posRef.current.map] : undefined;
       if (inter) for (const z of inter.zones) {
         const dist = Math.hypot(posRef.current.x - z.x, posRef.current.y - z.y);
         if (dist < bestDist) { bestDist = dist; target = { kind: "zone", id: z.id, label: z.label }; }
       }
+      // Parada del camión: con A viajas al otro sitio (pantalla de carga).
+      if (isOutdoor(posRef.current.map)) {
+        const stop = BUS_STOPS[posRef.current.map];
+        if (stop) {
+          const dist = Math.hypot(posRef.current.x - stop.x, posRef.current.y - stop.y);
+          if (dist < 1.9 && dist < bestDist + 0.4) {
+            bestDist = dist;
+            target = posRef.current.map === "pueblo"
+              ? { kind: "travel", id: "ciudad", label: "Tomar el camión a la ciudad 🚌" }
+              : { kind: "travel", id: "pueblo", label: "Tomar el camión al pueblo 🚌" };
+          }
+        }
+      }
       // Rincones secretos: radio corto, para encontrarlos por casualidad
       // al pasar, no desde media plaza. De noche en su caso.
-      if (posRef.current.map === "pueblo") {
+      if (isOutdoor(posRef.current.map)) {
         const isNight = phaseOf(clockRef.current) === "noche";
         for (const spot of SECRET_SPOTS) {
+          if (spot.map !== posRef.current.map) continue;
           if (spot.nightOnly && !isNight) continue;
           const dist = Math.hypot(posRef.current.x - spot.x, posRef.current.y - spot.y);
           if (dist < 1.45 && dist < bestDist) { bestDist = dist; target = { kind: "secret", id: spot.id, label: spot.label }; }
@@ -1246,6 +1744,10 @@ export function App() {
         spooky: {
           fountain: s.beatenRivals.length >= 1,
           lake: hasSecret(s, "pista-fuente") && !hasSecret(s, "fantasma"),
+          // Ciudad: los ojos del callejón solo ya muy avanzada la
+          // historia; la silueta del metro, solo siguiendo el rumor.
+          alley: storyProgress(s).beaten >= 6 && storyProgress(s).cityBeaten >= 2 && !hasSecret(s, "nahualito"),
+          metro: hasSecret(s, "pista-metro") && !hasSecret(s, "vagoncito"),
         },
       });
     };
@@ -1302,7 +1804,7 @@ export function App() {
           <h1 className="pop-in text-4xl font-black leading-tight text-[#263238] drop-shadow-[0_2px_0_#fff] sm:text-5xl">
             Ajolotes de <span className="text-[#2196c9]">Deozz</span> y <span className="text-[#e63946]">Danthe</span>
           </h1>
-          <p className="mt-1 font-bold text-[#37474f]">Pueblo Xochimilquito · Duelos de cartas por turnos</p>
+          <p className="mt-1 font-bold text-[#37474f]">Pueblo Xochimilquito y Ciudad Ajolotepec · Duelos de cartas por turnos</p>
           <div className="my-3 flex items-end gap-2">
             {(["ax-0-5", "ax-6-5", "ax-3-4"] as const).map((id, i) => {
               const c = CARD_MAP.get(id) as CardDef;
@@ -1362,18 +1864,24 @@ export function App() {
   const story = storyProgress(s);
   const objective = !s.giftClaimed
     ? "🩷 Capítulo 1: ve a la Tienda de Don Paco a elegir tu primer ajolote"
-    : story.freeMode
-      ? "🏆 Modo libre: duelen, coleccionen y evolucionen sin límite"
-      : s.wins === 0
-        ? "⚔️ Capítulo 1: gana tu primer duelo (Lupita o Beto, fáciles) y junta monedas"
-        : story.next
-          ? `📖 ${story.chapter.chapter} · Vence a ${story.next.req} rival${story.next.req === 1 ? "" : "es"} para avanzar la historia`
-          : "👑 ¡Reto final! Ximena te espera en el Centro de Duelos";
+    : s.wins === 0
+      ? "⚔️ Capítulo 1: gana tu primer duelo (Lupita o Beto, fáciles) y junta monedas"
+      : story.beaten >= 2 && (s.cityVisits ?? 0) === 0
+        ? "🚌 Capítulo 3: toma el camión al sur del pueblo y conoce Ciudad Ajolotepec"
+        : story.cityChampionBeaten
+          ? "🏆 Campeones del pueblo y de la ciudad: modo libre sin límite"
+          : story.beaten >= 11
+            ? "👑 ¡Gran final urbana! Valentina te espera en la Arena Ciudad"
+            : story.freeMode && story.beaten < 9
+              ? "🏆 Modo libre · La liga de Ciudad Ajolotepec sigue abierta 🚌"
+              : story.next && story.next.id !== "final"
+                ? `📖 ${story.chapter.chapter} · Vence a ${story.next.req} rival${story.next.req === 1 ? "" : "es"} para avanzar la historia`
+                : "👑 ¡Reto final! Ximena te espera en el Centro de Duelos";
 
   return (
     <OneScreen maxWidth="100%"><OneScreen.Fill>
       <div className="relative h-full w-full select-none overflow-hidden bg-[#2e6b34]">
-        <canvas ref={canvasRef} className="pixel-canvas absolute left-0 top-0" aria-label="Pueblo Xochimilquito en pixelart 2D" />
+        <canvas ref={canvasRef} className="pixel-canvas absolute left-0 top-0" aria-label={currentMap === "ciudad" ? "Ciudad Ajolotepec en pixelart 2D" : "Pueblo Xochimilquito en pixelart 2D"} />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5">
           <div className="flex flex-col items-start gap-1.5">
             <div className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 font-black text-[#ffd23f]">🪙 {s.coins}</div>
@@ -1425,6 +1933,23 @@ export function App() {
                 className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#1fb6a6] text-2xl font-black text-white shadow-xl ring-4 ring-white/50 active:scale-90">A</button>
             </div>
           </>
+        )}
+        {travel && (
+          <div className="absolute inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden bg-[#1b2340] px-6 text-center" role="status" aria-label={travel.title}>
+            <div className="pointer-events-none absolute inset-x-0 top-[16%] flex justify-center gap-1.5" aria-hidden>
+              {["#ff4d8d", "#ffd23f", "#3ecf6f", "#3fa7ff", "#b45cff", "#fb8500", "#ff4d8d", "#ffd23f"].map((col, i) => (
+                <span key={i} className="block h-6 w-5" style={{ background: col, transform: `translateY(${Math.round(Math.sin(i) * 5)}px)`, clipPath: "polygon(0 0,100% 0,100% 82%,82% 100%,62% 82%,38% 100%,18% 82%,0 100%)" }} />
+              ))}
+            </div>
+            <div className="bus-bounce text-7xl" aria-hidden>{travel.via === "metro" ? "🚇" : "🚌"}</div>
+            <h2 className="mt-3 text-2xl font-black text-white">{travel.title}</h2>
+            <p className="mt-1 max-w-md text-sm font-bold text-[#aee3ff]">{travel.tip}</p>
+            <div className="mt-5 h-3.5 w-full max-w-sm overflow-hidden rounded-full bg-white/20" aria-hidden>
+              <div className="travel-bar h-full rounded-full bg-[#1fb6a6]" />
+            </div>
+            <p className="mt-2 text-xs font-black tracking-wide text-white/70">CARGANDO EL SITIO…</p>
+            <div className="road-stripes pointer-events-none absolute inset-x-0 bottom-[14%] h-3" aria-hidden />
+          </div>
         )}
         {dialogue && <DialogueBox dialogue={dialogue} idx={dlgIdx} onAdvance={advanceDialogue} />}
         {menu && (
@@ -1494,9 +2019,10 @@ function npcHomes(map: string): NpcHome[] {
     if (r.map !== map) continue;
     // En interiores el paseo es corto y lejos de muebles: nadie se sube
     // a peceras, arena ni mostradores al deambular.
-    homes.push({ id: r.id, name: r.name, color: r.color, hat: r.hat, x: r.x, y: r.y, kind: "rival", radius: map === "pueblo" ? 1.25 : map === "ajolotario" ? 0.35 : 0.45, speed: 0.95 });
+    homes.push({ id: r.id, name: r.name, color: r.color, hat: r.hat, x: r.x, y: r.y, kind: "rival", radius: isOutdoor(map) ? 1.25 : map === "ajolotario" ? 0.35 : 0.45, speed: 0.95 });
   }
-  if (map === "pueblo") for (const v of VECINOS) {
+  for (const v of VECINOS) {
+    if ((v.map ?? "pueblo") !== map) continue;
     homes.push({ id: v.id, name: v.name, color: v.color, hat: v.hat, x: v.x, y: v.y, kind: "vecino", radius: 1.5, speed: 0.85 });
   }
   const inter = INTERIORS[map];
@@ -1856,6 +2382,9 @@ function battleAreaOf(x: number, y: number): BattleArea {
 function battlePlaceLabel(scene: BattleScene): string {
   const inter = INTERIORS[scene.map];
   if (inter) return inter.name;
+  if (scene.map === "ciudad") {
+    return scene.y >= 23 && scene.x >= 16 && scene.x <= 40 ? "Parque de Ciudad Ajolotepec" : "Avenida de Ciudad Ajolotepec";
+  }
   return { lago: "Lago de Xochimilquito", plaza: "Plaza del pueblo", calle: "Calle del pueblo", campo: "Afueras del pueblo" }[battleAreaOf(scene.x, scene.y)];
 }
 const SKY: Record<string, { sky: string; far: string; ground: string; ground2: string; sun: string }> = {
@@ -1876,7 +2405,7 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
         <div className="absolute inset-x-0 top-0 h-[58%]" style={{ background: `linear-gradient(180deg, ${inter.wall} 0%, ${inter.wall} 82%, rgba(0,0,0,.14) 100%)` }} />
         <div className="absolute inset-x-0 bottom-0 h-[42%]" style={{ backgroundColor: inter.floor, backgroundImage: `repeating-conic-gradient(${inter.floor2} 0% 25%, transparent 0% 50%)`, backgroundSize: "44px 44px" }} />
         <div className="absolute inset-x-0 top-[58%] h-[3px] bg-black/20" />
-        {scene.map === "tienda" && <>
+        {["tienda", "oxxo", "seven", "3b", "aurrera"].includes(scene.map) && <>
           {[6, 38, 70].map((left) => (
             <div key={left} className="absolute top-[12%] h-[34%] w-[24%]" style={{ left: `${left}%` }}>
               {[0, 1, 2].map((row) => (
@@ -1888,7 +2417,35 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
             </div>
           ))}
           <div className="absolute inset-x-[8%] top-[48%] h-[9%] rounded-t-md bg-[#a9744f] shadow-[inset_0_6px_0_#c98d5f]" />
-          <div className="absolute left-1/2 top-[3%] -translate-x-1/2 rounded bg-[#1fb6a6] px-3 py-0.5 text-[12px] font-black text-white shadow">🃏 TIENDA</div>
+          <div className="absolute left-1/2 top-[9%] -translate-x-1/2 rounded px-3 py-0.5 text-[12px] font-black text-white shadow"
+            style={{ background: scene.map === "oxxo" ? "#e63946" : scene.map === "seven" ? "#1a8a4a" : scene.map === "3b" ? "#c22e42" : scene.map === "aurrera" ? "#1a8a4a" : "#1fb6a6" }}>
+            {scene.map === "tienda" ? "🃏 TIENDA" : `🏪 ${inter.name.toUpperCase()}`}
+          </div>
+        </>}
+        {scene.map === "tacos" && <>
+          <div className="absolute left-1/2 top-[9%] -translate-x-1/2 rounded bg-[#e07b39] px-3 py-0.5 text-[12px] font-black text-white shadow">🌮 TACOS EL FARO</div>
+          {[8, 78].map((left) => (
+            <div key={left} className="absolute top-[18%] text-4xl sm:text-6xl" style={{ left: `${left}%` }}>🌮</div>
+          ))}
+          <div className="absolute inset-x-[10%] top-[46%] h-[10%] rounded-t-md bg-[#8a5a3b] shadow-[inset_0_6px_0_#c98d5f]" />
+        </>}
+        {scene.map === "maquinitas" && <>
+          <div className="absolute left-1/2 top-[9%] -translate-x-1/2 rounded bg-[#7b2ff7] px-3 py-0.5 text-[12px] font-black text-white shadow">🕹️ MAQUINITAS</div>
+          {[6, 30, 62, 84].map((left, i) => (
+            <div key={left} className="absolute top-[16%] h-[36%] w-[11%] rounded-t-md ring-4 ring-[#263238]" style={{ left: `${left}%`, background: ["#7ee0ff", "#ff8fb3", "#ffe680", "#8ee63e"][i] }}>
+              <div className="mx-[12%] mt-[12%] h-[42%] rounded-sm bg-[#263238]/85" />
+              <div className="mx-auto mt-[10%] h-3 w-3 rounded-full bg-[#e63946] ring-2 ring-white/70" />
+            </div>
+          ))}
+        </>}
+        {scene.map === "metro" && <>
+          <div className="absolute left-1/2 top-[9%] -translate-x-1/2 rounded bg-[#fb8500] px-3 py-0.5 text-[12px] font-black text-white shadow">🚇 ESTACIÓN METRO</div>
+          <div className="absolute inset-x-[4%] top-[20%] h-[30%] rounded-md bg-[#e07b39] ring-4 ring-[#8a4a1e]">
+            <div className="flex h-[46%] items-center gap-[2%] px-[3%] pt-[4%]">
+              {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="h-full flex-1 rounded-sm bg-[#263238]" />)}
+            </div>
+            <div className="mt-[3%] h-[16%] bg-[#8a4a1e]" />
+          </div>
         </>}
         {scene.map === "mercado" && <>
           {[4, 36, 68].map((left, i) => (
@@ -1899,7 +2456,7 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
               </div>
             </div>
           ))}
-          <div className="absolute left-1/2 top-[3%] -translate-x-1/2 rounded bg-[#fb8500] px-3 py-0.5 text-[12px] font-black text-white shadow">🧺 MERCADO</div>
+          <div className="absolute left-1/2 top-[9%] -translate-x-1/2 rounded bg-[#fb8500] px-3 py-0.5 text-[12px] font-black text-white shadow">🧺 MERCADO</div>
         </>}
         {scene.map === "ajolotario" && <>
           {[4, 36, 68].map((left) => (
@@ -1912,8 +2469,10 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
           ))}
           <div className="absolute left-1/2 top-[2%] -translate-x-1/2 rounded bg-[#00a896] px-3 py-0.5 text-[12px] font-black text-white shadow">🌊 AJOLOTARIO</div>
         </>}
-        {scene.map === "centro" && <>
-          <div className="absolute left-1/2 top-[4%] -translate-x-1/2 rounded bg-[#2b6cff] px-3 py-0.5 text-[12px] font-black text-white shadow">⚔️ CENTRO DE DUELOS</div>
+        {(scene.map === "centro" || scene.map === "arena-ciudad") && <>
+          <div className="absolute left-1/2 top-[4%] -translate-x-1/2 rounded px-3 py-0.5 text-[12px] font-black text-white shadow" style={{ background: scene.map === "arena-ciudad" ? "#7b2ff7" : "#2b6cff" }}>
+            {scene.map === "arena-ciudad" ? "⚔️ ARENA CIUDAD" : "⚔️ CENTRO DE DUELOS"}
+          </div>
           {[8, 78].map((left) => (
             <div key={left} className="absolute top-[16%] h-[36%] w-[14%]" style={{ left: `${left}%` }}>
               {[0, 1, 2].map((row) => (
@@ -1934,7 +2493,7 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
           </div>
           <div className="absolute bottom-[30%] left-[16%] h-[12%] w-[26%] rounded-t-xl bg-[#ff8fb3] shadow-[inset_0_-8px_0_rgba(0,0,0,.15)]" />
           <div className="absolute bottom-[30%] right-[16%] h-[12%] w-[26%] rounded-t-xl bg-[#4cc9f0] shadow-[inset_0_-8px_0_rgba(0,0,0,.15)]" />
-          <div className="absolute left-1/2 top-[3%] -translate-x-1/2 rounded bg-[#e63946] px-3 py-0.5 text-[12px] font-black text-white shadow">🏠 CASA</div>
+          <div className="absolute left-1/2 top-[9%] -translate-x-1/2 rounded bg-[#e63946] px-3 py-0.5 text-[12px] font-black text-white shadow">🏠 CASA</div>
         </>}
         {/* Luz del interior según la hora: de noche, lámpara cálida. */}
         {night && <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,210,120,.38), rgba(16,20,50,.42) 75%)" }} />}
@@ -1957,7 +2516,20 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
         <div className="absolute left-[46%] top-[18%] h-3 w-20 bg-white/60" style={{ clipPath: "polygon(10% 100%,10% 40%,35% 40%,35% 10%,70% 10%,70% 45%,92% 45%,92% 100%)" }} />
       </>}
       {/* fondo lejano según la zona */}
-      {area === "calle" && (
+      {scene.map === "ciudad" && (
+        <div className="absolute inset-x-0 top-[24%] flex h-[38%] items-end justify-center gap-[1.5%] px-[3%]">
+          {outdoorBuildings("ciudad").map((b, i) => (
+            <div key={b.id} className="relative flex-1" style={{ height: `${72 + (i % 3) * 14}%`, background: night ? "#3a4666" : b.wall }}>
+              <div className="absolute inset-x-0 top-0 h-[16%]" style={{ background: night ? "#2c3550" : b.roof }} />
+              <div className="absolute inset-x-[6%] top-[20%] truncate rounded-sm px-0.5 text-center text-[9px] font-black text-[#263238] sm:text-[11px]" style={{ background: b.trim }}>{b.name}</div>
+              <div className="absolute left-[14%] top-[42%] h-[18%] w-[26%]" style={{ background: night ? "#ffd98a" : "#bfeaff" }} />
+              <div className="absolute right-[14%] top-[42%] h-[18%] w-[26%]" style={{ background: night ? "#ffd98a" : "#bfeaff" }} />
+              <div className="absolute bottom-0 left-1/2 h-[30%] w-[28%] -translate-x-1/2 bg-[#37474f]" />
+            </div>
+          ))}
+        </div>
+      )}
+      {scene.map !== "ciudad" && area === "calle" && (
         <div className="absolute inset-x-0 top-[30%] flex h-[32%] items-end justify-center gap-[2%] px-[4%]">
           {BUILDINGS.map((b) => (
             <div key={b.id} className="relative h-full flex-1" style={{ background: night ? "#3a4666" : b.wall }}>
@@ -2002,13 +2574,15 @@ function BattleBackdrop({ scene }: { scene: BattleScene }) {
       </>}
       {/* suelo según la zona */}
       <div className="absolute inset-x-0 bottom-0 h-[40%]" style={
-        area === "lago"
+        scene.map === "ciudad"
+          ? { backgroundColor: night ? "#2c313a" : "#454d59", backgroundImage: "repeating-linear-gradient(90deg, transparent 0 54px, rgba(255,210,63,.55) 54px 92px, transparent 92px 146px)", backgroundSize: "146px 8px", backgroundRepeat: "repeat-x", backgroundPosition: "0 18%" }
+          : area === "lago"
           ? { background: night ? "linear-gradient(180deg,#2b6f96,#1d4e6b)" : "linear-gradient(180deg,#4dc3e8,#2b9fd8)", backgroundImage: `${night ? "linear-gradient(180deg,#2b6f96,#1d4e6b)" : "linear-gradient(180deg,#4dc3e8,#2b9fd8)"}, repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,255,255,.28) 22px 25px)` }
           : area === "plaza"
             ? { backgroundColor: night ? "#4a5568" : "#d8c9a8", backgroundImage: `repeating-conic-gradient(${night ? "#3d4757" : "#c9b891"} 0% 25%, transparent 0% 50%)`, backgroundSize: "46px 46px" }
             : { backgroundColor: pal.ground, backgroundImage: `repeating-conic-gradient(rgba(255,255,255,.09) 0% 25%, rgba(0,0,0,.06) 0% 50%)`, backgroundSize: "40px 40px" }
       } />
-      {area === "lago" && <div className="absolute inset-x-[6%] bottom-[26%] h-[7%] rounded-sm shadow" style={{ background: "repeating-linear-gradient(90deg,#b07a45 0 46px,#8a5a3b 46px 50px)" }} />}
+      {scene.map !== "ciudad" && area === "lago" && <div className="absolute inset-x-[6%] bottom-[26%] h-[7%] rounded-sm shadow" style={{ background: "repeating-linear-gradient(90deg,#b07a45 0 46px,#8a5a3b 46px 50px)" }} />}
       {scene.rain && <div className="absolute inset-0 bg-[#33507a]/25" style={{ backgroundImage: "repeating-linear-gradient(105deg, transparent 0 14px, rgba(200,230,255,.35) 14px 16px, transparent 16px 30px)" }} />}
     </div>
   );
@@ -2970,6 +3544,10 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
       case "upgrades": return save.upgrades;
       case "bike": return save.hasBike ? 1 : 0;
       case "champion": return save.championBeaten ? 1 : 0;
+      case "cityVisits": return save.cityVisits ?? 0;
+      case "cityWins": return save.cityWins ?? 0;
+      case "cityBuys": return save.cityBuys ?? 0;
+      case "cityChampion": return save.beatenRivals.includes("valentina") ? 1 : 0;
       default: return 0;
     }
   };
@@ -2983,11 +3561,13 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
   const selCard = selected ? CARD_MAP.get(selected) : undefined;
   const selOwned = selected ? save.collection[selected] : undefined;
 
-  // La ajolote secreta no existe en la colección hasta encontrarla:
+  // Los ajolotes secretos no existen en la colección hasta encontrarlos:
   // ni su carta, ni su tipo, ni en el conteo total.
-  const ghostOwned = (save.collection[GHOST_ID]?.count ?? 0) > 0;
+  const secretOwned = (id: string) => (save.collection[id]?.count ?? 0) > 0;
+  const ghostOwned = SECRET_CARD_IDS.some((id) => secretOwned(id) && CARD_MAP.get(id)?.type === "Fantasma");
+  const visibleTotal = CARDS.length - SECRET_CARD_IDS.filter((id) => !secretOwned(id)).length;
   const filtered = CARDS.filter((c) => {
-    if (c.id === GHOST_ID && !ghostOwned) return false;
+    if (SECRET_CARD_IDS.includes(c.id) && !secretOwned(c.id)) return false;
     if (filter === "todos") return true;
     if (filter === "mios") return (save.collection[c.id]?.count ?? 0) > 0;
     if (filter === "apoyo") return c.kind !== "ajolote";
@@ -3013,7 +3593,7 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
             <div className="mb-3 rounded-3xl bg-white p-3 shadow">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-black text-[#263238]">⚔️ Tu equipo de duelo ({save.team.length}/3)</h2>
-                <span className="text-sm font-bold text-[#78909c]">Colección: {distinct}/{ghostOwned ? 61 : 60} distintas · {totalCards} cartas · {save.wins} victorias</span>
+                <span className="text-sm font-bold text-[#78909c]">Colección: {distinct}/{visibleTotal} distintas · {totalCards} cartas · {save.wins} victorias</span>
               </div>
               {save.team.length === 0 ? (
                 <p className="font-bold text-[#78909c]">Sin equipo todavía. Ve con Don Paco a elegir tu primer ajolote 🩷</p>
@@ -3034,7 +3614,7 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
               {["mios", "todos", "Agua", "Fuego", "Planta", "Eléctrico", "Hielo", "Tierra", "Sombra", "Luz", ...(ghostOwned ? ["Fantasma"] : []), "apoyo"].map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-black shadow active:scale-95 ${filter === f ? "bg-[#263238] text-white" : "bg-white text-[#37474f]"}`}>
-                  {f === "mios" ? "⭐ Mis cartas" : f === "todos" ? `Todas (${ghostOwned ? 61 : 60})` : f === "apoyo" ? "🎒 Apoyo" : f === "Fantasma" ? "👻 Fantasma" : f}
+                  {f === "mios" ? "⭐ Mis cartas" : f === "todos" ? `Todas (${visibleTotal})` : f === "apoyo" ? "🎒 Apoyo" : f === "Fantasma" ? "👻 Fantasma" : f}
                 </button>
               ))}
             </div>
@@ -3129,20 +3709,24 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
               return (
                 <div className="mb-4 rounded-3xl bg-[#263238] p-4 text-white shadow-lg">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xl font-black">📖 {story.freeMode ? "🏆 Modo libre" : `${story.chapter.chapter}: ${story.chapter.name}`}</h2>
-                    <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-black">Rivales vencidos: {story.beaten}/7{save.championBeaten ? " + campeona 👑" : ""}</span>
+                    <h2 className="text-xl font-black">📖 {story.cityChampionBeaten ? "🏆 Campeones de todo" : story.freeMode && story.beaten < 9 ? "🏆 Modo libre" : `${story.chapter.chapter}: ${story.chapter.name}`}</h2>
+                    <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-black">Rivales vencidos: {story.beaten}/13{save.championBeaten ? " + campeona 👑" : ""}</span>
                   </div>
                   <div className="mt-2.5 h-3 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full rounded-full bg-[#1fb6a6] transition-all" style={{ width: `${Math.min(100, (story.beaten / 7) * 100 + (save.championBeaten ? 0 : 0))}%` }} />
+                    <div className="h-full rounded-full bg-[#1fb6a6] transition-all" style={{ width: `${Math.min(100, (story.beaten / 13) * 100)}%` }} />
                   </div>
                   <p className="mt-2 text-sm font-bold text-white/85">
-                    {story.freeMode
-                      ? "Historia terminada 🎉 Sigan duelando, coleccionando y evolucionando sin límite. Todo está desbloqueado."
-                      : story.next
-                        ? story.next.id === "final"
-                          ? "Siguiente: el reto final contra la campeona en el Centro de Duelos."
-                          : `Siguiente capítulo: vence a ${story.next.req} rival${story.next.req === 1 ? "" : "es"} en total. Lo nuevo se explicará en diálogo cuando se desbloquee.`
-                        : "Solo falta la campeona."}
+                    {story.cityChampionBeaten
+                      ? "Pueblo y ciudad conquistados 🎉 Modo libre sin límite: duelen, coleccionen y evolucionen."
+                      : story.beaten >= 11
+                        ? "Siguiente: la gran final urbana contra Valentina en la Arena Ciudad."
+                        : story.freeMode && story.beaten < 9
+                          ? "Historia del pueblo terminada 🎉 La liga de Ciudad Ajolotepec sigue abierta: camión al sur del pueblo."
+                          : story.next
+                            ? story.next.id === "final"
+                              ? "Siguiente: el reto final contra la campeona en el Centro de Duelos."
+                              : `Siguiente capítulo: vence a ${story.next.req} rival${story.next.req === 1 ? "" : "es"} en total. Lo nuevo se explicará en diálogo cuando se desbloquee.`
+                            : "Solo falta la campeona."}
                   </p>
                   <div className="mt-3 grid gap-1.5">
                     {STORY_MILESTONES.map((m) => {
@@ -3163,7 +3747,7 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
                 </div>
               );
             })()}
-            <h2 className="mb-3 text-xl font-black text-[#263238]">🎯 Misiones del pueblo</h2>
+            <h2 className="mb-3 text-xl font-black text-[#263238]">🎯 Misiones del pueblo y la ciudad</h2>
             <div className="grid gap-2.5">
               {MISSIONS.map((m) => {
                 const value = Math.min(missionValue(m.metric), m.goal);
@@ -3193,7 +3777,7 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
               })}
             </div>
             <div className="mt-4 rounded-3xl bg-white p-4 shadow">
-              <h3 className="font-black text-[#263238]">🏆 Rivales derrotados ({save.beatenRivals.length}/8)</h3>
+              <h3 className="font-black text-[#263238]">🏆 Rivales derrotados ({save.beatenRivals.length}/{RIVALS.length})</h3>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {RIVALS.map((r) => (
                   <span key={r.id} className={`rounded-full px-3 py-1.5 text-sm font-black ${save.beatenRivals.includes(r.id) ? "bg-[#1fb6a6] text-white" : "bg-[#eceff1] text-[#78909c]"}`}>
@@ -3251,14 +3835,14 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
               </div>
               <div className="rounded-3xl bg-white p-4 shadow">
                 <div className="font-black text-[#263238]">💾 Guardado de la partida</div>
-                <p className="mt-1 text-sm font-semibold text-[#546e7a]">Se guarda sola en este teléfono después de cada combate, compra, sobre y mejora, y también cuando tocas Guardar. Al volver a entrar, continúas tal cual la dejaste, sin pegar códigos.</p>
+                <p className="mt-1 text-sm font-semibold text-[#546e7a]">Se guarda sola en el servidor después de cada combate, compra, sobre y mejora, y también cuando tocas Guardar. Al volver a entrar, continúas tal cual la dejaste, sin pegar códigos.</p>
                 <p aria-live="polite" className="mt-1.5 text-sm font-black text-[#0b7a6e]">
                   {saveStatus === "saving" ? "💾 Guardando…" : saveStatus === "error" ? "⚠️ El último guardado falló: toca Guardar para reintentar" : lastSavedAt ? `✓ Guardado · ${lastSavedAt}` : "Aún no hay guardado en esta sesión"}
                 </p>
                 {manualMsg && <p aria-live="polite" className="mt-1 rounded-xl bg-[#e0f7f4] px-3 py-1.5 text-sm font-black text-[#0b7a6e]">{manualMsg}</p>}
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   <button type="button" disabled={saveStatus === "saving"} aria-label="Guardar partida ahora"
-                    onClick={() => { void onManualSave().then((label) => setManualMsg(label ? `✓ Guardado · ${label}` : "⚠️ No se pudo guardar en este teléfono. Inténtalo otra vez")); }}
+                    onClick={() => { void onManualSave().then((label) => setManualMsg(label ? `✓ Guardado · ${label}` : "⚠️ No se pudo guardar. Revisa tu conexión e inténtalo otra vez")); }}
                     className="rounded-full bg-[#1fb6a6] px-5 py-2.5 font-black text-white shadow active:scale-95 disabled:opacity-60">
                     {saveStatus === "saving" ? "💾 Guardando…" : "💾 Guardar"}
                   </button>
@@ -3293,7 +3877,7 @@ function MenuOverlay({ tab, setTab, save, updateSave, close, showToast, beep, on
               </div>
               <button type="button" disabled={saveStatus === "saving"} onClick={onSaveAndExit} className="rounded-3xl bg-[#e63946] p-4 text-lg font-black text-white shadow-lg active:scale-[.98] disabled:opacity-60">
                 🚪 Guardar y salir
-                <span className="block text-sm font-bold text-white/85">Guarda la partida completa en este teléfono y sale{lastSavedAt ? ` · último guardado ${lastSavedAt}` : ""}</span>
+                <span className="block text-sm font-bold text-white/85">Guarda la partida completa en el servidor y sale{lastSavedAt ? ` · último guardado ${lastSavedAt}` : ""}</span>
               </button>
               {!confirmReset ? (
                 <button type="button" onClick={() => setConfirmReset(true)} className="rounded-3xl bg-white p-3.5 font-black text-[#b91c2e] shadow active:scale-[.98]">🗑️ Borrar partida y empezar de cero</button>

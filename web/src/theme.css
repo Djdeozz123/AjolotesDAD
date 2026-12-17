@@ -129,7 +129,15 @@ body { font-family: "Trebuchet MS", Verdana, system-ui, sans-serif; overscroll-b
 @keyframes autoPulse { 0%,100% { box-shadow: 0 0 0 3px #fff, 0 0 16px rgba(255,210,63,.95); } 50% { box-shadow: 0 0 0 3px #ffd23f, 0 0 6px rgba(255,210,63,.5); } }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
-@media (prefers-reduced-motion: reduce) { .card-shine,.bob-soft,.battle-enter-p,.battle-enter-e { animation: none; } }
+/* Pantalla de carga del viaje pueblo ⇄ ciudad: el camión rebota en
+   pasos pixelados, la barra avanza y las rayas de la calle pasan. */
+.bus-bounce { animation: busBounce .5s steps(2, end) infinite; }
+@keyframes busBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.travel-bar { animation: travelBar 1.45s steps(18, end) both; }
+@keyframes travelBar { from { width: 4%; } to { width: 100%; } }
+.road-stripes { background-image: repeating-linear-gradient(90deg, #ffd23f 0 34px, transparent 34px 64px); animation: roadStripes .45s linear infinite; }
+@keyframes roadStripes { from { background-position: 0 0; } to { background-position: -64px 0; } }
+@media (prefers-reduced-motion: reduce) { .card-shine,.bob-soft,.battle-enter-p,.battle-enter-e,.bus-bounce,.road-stripes { animation: none; } }
 
 /* ===== APK offline: pantalla completa sin bordes ===== */
 html, body, #root { height: 100%; margin: 0; padding: 0; background: #1b2340; }

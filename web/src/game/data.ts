@@ -128,9 +128,29 @@ CARDS.push({
   powerCost: 2, specialCost: 6, heal: 0,
   body: "#dff2ff", gill: "#8fd8e8", belly: "#ffffff", pattern: 1, accessory: 9, icon: "👻",
 });
+// Secretos de la ciudad: tampoco salen en sobres ni los usa ningún
+// rival. Solo aparecen muy avanzada la historia (ver App.tsx): sin
+// pistas al principio, sin misión y sin marcador.
+export const METRO_ID = "ax-vagoncito";
+CARDS.push({
+  id: METRO_ID, name: "Vagóncito", kind: "ajolote", type: "Fantasma", rarity: "exotico",
+  hp: 108, atk: 28, special: 45, specialName: "Último Tren",
+  desc: "Dicen que en la estación, ya de madrugada, pasa un tren que no está en el horario… y en el último vagón viaja él, dormido. Su especial puede paralizar al rival del susto.",
+  powerCost: 2, specialCost: 6, heal: 0,
+  body: "#cfe8ff", gill: "#7fb8d8", belly: "#ffffff", pattern: 3, accessory: 9, icon: "🚇",
+});
+export const NAHUAL_ID = "ax-nahualito";
+CARDS.push({
+  id: NAHUAL_ID, name: "Nahualito", kind: "ajolote", type: "Sombra", rarity: "exotico",
+  hp: 102, atk: 30, special: 47, specialName: "Garra de Medianoche",
+  desc: "En el callejón de la ciudad, de noche, algo con branquias te sigue sin hacer ruido. Su especial tiene alta probabilidad de golpe crítico.",
+  powerCost: 3, specialCost: 6, heal: 0,
+  body: "#3a2a5e", gill: "#b45cff", belly: "#8f6fd8", pattern: 5, accessory: 9, icon: "🌑",
+});
+export const SECRET_CARD_IDS: string[] = [GHOST_ID, METRO_ID, NAHUAL_ID];
 export const CARD_MAP = new Map(CARDS.map((c) => [c.id, c]));
-// AJOLOTES alimenta sobres, rivales e iniciales: la secreta queda fuera.
-export const AJOLOTES = CARDS.filter((c) => c.kind === "ajolote" && c.id !== GHOST_ID);
+// AJOLOTES alimenta sobres, rivales e iniciales: los secretos quedan fuera.
+export const AJOLOTES = CARDS.filter((c) => c.kind === "ajolote" && !SECRET_CARD_IDS.includes(c.id));
 
 export const STRONG: Record<string, string[]> = {
   Agua: ["Fuego", "Tierra"], Fuego: ["Planta", "Hielo"], Planta: ["Agua", "Tierra"],
@@ -221,11 +241,24 @@ export const RIVALS: Rival[] = [
   { id: "valeria", name: "Valeria", title: "Estratega de trampas", tier: 2, teamSize: 3, coins: [62, 88], pack: "raro", packChance: 0.4, color: "#00b4a2", hat: "#472a85", map: "centro", x: 15.8, y: 6.5, intro: "Cuidado dónde pisan… mis trampas ya están puestas.", win: "¡Vieron todas mis trampas! Impresionante.", lose: "Cayeron en todas, jaja.", strength: 1.02, difficulty: "Difícil", heals: true, },
   { id: "tomas", name: "Don Tomás", title: "Viejo campeón retirado", tier: 3, teamSize: 3, coins: [85, 115], pack: "epico", packChance: 0.4, color: "#8a5a3b", hat: "#5f421a", map: "pueblo", x: 19, y: 10.9, intro: "Hace 30 años fui campeón. Todavía me queda algo, ¿eh?", win: "¡Como en mis tiempos! Qué gran duelo.", lose: "La experiencia pesa, muchachos.", strength: 1.08, difficulty: "Muy difícil", heals: true, },
   { id: "campeona", name: "Ximena", title: "Campeona de Xochimilquito", tier: 4, teamSize: 3, coins: [150, 200], pack: "legendario", packChance: 0.7, color: "#e63946", hat: "#ffc93c", map: "centro", x: 10, y: 3.6, intro: "Soy la campeona del pueblo. Si me ganan, el título es suyo.", win: "¡Me ganaron! Xochimilquito tiene nuevos campeones.", lose: "Buen intento. Vuelvan con mejores cartas.", strength: 1.05, difficulty: "Campeona", heals: true, },
+  // ---------- Liga de Ciudad Ajolotepec ----------
+  // Se llega en camión desde la parada del pueblo (pantalla de carga).
+  // Kevin es el recibimiento amable; el resto sube hasta la campeona
+  // de la ciudad. Ninguno bloquea tiendas ni calles: todo es opcional
+  // y se puede volver al pueblo cuando sea.
+  { id: "kevin", name: "Kevin", title: "El del OXXO", tier: 1, teamSize: 3, coins: [45, 65], pack: "poco", packChance: 0.4, color: "#e63946", hat: "#ffd23f", map: "oxxo", x: 13.5, y: 5.2, intro: "¡Bienvenidos a la ciudad! Aquí hasta en el OXXO duelamos, jaja. ¿Un duelo rapidito?", win: "¡Órale, sí traen nivel! Pásenle por un refresco, se lo ganaron.", lose: "Jeje, en la ciudad no regalamos nada. Ni el cambio.", strength: 0.92, difficulty: "Normal", heals: false, },
+  { id: "fernanda", name: "Fernanda", title: "Reina de las maquinitas", tier: 2, teamSize: 3, coins: [65, 92], pack: "raro", packChance: 0.4, color: "#ff4d8d", hat: "#2b6cff", map: "maquinitas", x: 15.5, y: 5.2, intro: "Tengo el récord en todas las maquinitas… y también en duelos. ¿Se atreven?", win: "¡Me ganaron! Nuevo récord… de ustedes. Respeto.", lose: "Game over, muchachos. Echen otra moneda y practiquen.", strength: 1, difficulty: "Difícil", heals: true, },
+  { id: "chava", name: "Don Chava", title: "Taquero legendario", tier: 2, teamSize: 3, coins: [70, 98], pack: "raro", packChance: 0.45, color: "#fb8500", hat: "#ffffff", map: "tacos", x: 5, y: 5.2, intro: "Mis tacos llevan 30 años y mis ajolotes también. ¿Con todo o sin duelo, jóvenes?", win: "¡Con todo les ganaron a mis ajolotes! La casa invita los tacos.", lose: "Les faltó salsa, muchachos. Vuelvan con más hambre de victoria.", strength: 1.02, difficulty: "Difícil", heals: true, },
+  { id: "rodrigo", name: "Rodrigo", title: "Capitán del metro", tier: 3, teamSize: 3, coins: [95, 130], pack: "epico", packChance: 0.45, color: "#fb8500", hat: "#263238", map: "metro", x: 16, y: 5.4, intro: "En mi estación nadie se cuela… y nadie gana sin pelear. ¡A duelar!", win: "¡Qué buen viaje! Llegaron a la terminal de la victoria.", lose: "Su tren se fue, muchachos. El siguiente pasa en… practiquen.", strength: 1.06, difficulty: "Muy difícil", heals: true, },
+  { id: "camila", name: "Camila", title: "Estratega de la avenida", tier: 3, teamSize: 3, coins: [100, 140], pack: "epico", packChance: 0.5, color: "#00b4a2", hat: "#ffd23f", map: "ciudad", x: 40, y: 22.5, intro: "Cruzo la avenida sin mirar el semáforo porque mis trampas ya vieron todo. ¿Listos?", win: "¡Vieron todas mis trampas en pleno tráfico! Impresionante.", lose: "El tráfico de la ciudad no perdona, jaja.", strength: 1.08, difficulty: "Muy difícil", heals: true, },
+  { id: "valentina", name: "Valentina", title: "Campeona de Ciudad Ajolotepec", tier: 5, teamSize: 3, coins: [220, 300], pack: "exotico", packChance: 0.8, color: "#7b2ff7", hat: "#ffc93c", map: "arena-ciudad", x: 10, y: 3.8, intro: "Soy la campeona de la ciudad. En el pueblo serán leyenda; aquí tienen que probarlo.", win: "¡Me ganaron! Pueblo y ciudad tienen nuevos campeones. Esto ya es historia.", lose: "La ciudad sigue siendo mía. Vuelvan con equipo de campeonato.", strength: 1.1, difficulty: "Campeona de la ciudad", heals: true, },
 ];
+export const CITY_RIVAL_IDS: string[] = ["kevin", "fernanda", "chava", "rodrigo", "camila", "valentina"];
 export function rivalTeam(r: Rival): string[] {
   const pools: Rarity[][] = [
     ["comun", "comun", "comun"], ["comun", "poco", "poco"], ["poco", "raro", "raro"],
     ["raro", "epico", "epico"], ["epico", "legendario", "exotico"],
+    ["legendario", "exotico", "exotico"],
   ];
   const pool = pools[r.tier] ?? pools[0] as Rarity[];
   const team: string[] = [];
@@ -248,7 +281,39 @@ export const MISSIONS: Mission[] = [
   { id: "m6", name: "A mejorar", desc: "Mejora cartas 3 veces", goal: 3, reward: 100, metric: "upgrades" },
   { id: "m7", name: "Sobre ruedas", desc: "Cómprate la bici", goal: 1, reward: 80, metric: "bike" },
   { id: "m8", name: "Campeones", desc: "Derrota a Ximena, la campeona", goal: 1, reward: 400, metric: "champion" },
+  { id: "m9", name: "¡A la ciudad!", desc: "Viaja en camión a Ciudad Ajolotepec", goal: 1, reward: 120, metric: "cityVisits" },
+  { id: "m10", name: "Turistas duelistas", desc: "Gana 3 duelos en la ciudad", goal: 3, reward: 260, metric: "cityWins" },
+  { id: "m11", name: "Mandado completo", desc: "Compra ítems en tiendas de la ciudad 3 veces", goal: 3, reward: 150, metric: "cityBuys" },
+  { id: "m12", name: "Campeones de todo", desc: "Derrota a Valentina, campeona de la ciudad", goal: 1, reward: 600, metric: "cityChampion" },
 ];
+
+// ---------- Tiendas de la ciudad ----------
+// Ítems de apoyo a la venta en cada tienda (precio en monedas). Las
+// tiendas baratas (3B, Aurrerá) venden lo mismo más barato; el OXXO y
+// el 7-Eleven cobran la comodidad, como en la vida real, jaja.
+export interface StoreItem { cardId: string; price: number }
+export const STORE_ITEMS: Record<string, StoreItem[]> = {
+  oxxo: [
+    { cardId: "item-taco", price: 45 }, { cardId: "item-agua", price: 40 },
+    { cardId: "item-elote", price: 70 }, { cardId: "trap-salsa", price: 65 },
+  ],
+  seven: [
+    { cardId: "item-agua", price: 38 }, { cardId: "item-elote", price: 68 },
+    { cardId: "item-pan", price: 120 }, { cardId: "trap-red", price: 110 },
+  ],
+  "3b": [
+    { cardId: "item-taco", price: 32 }, { cardId: "item-agua", price: 28 },
+    { cardId: "trap-chinampa", price: 45 },
+  ],
+  aurrera: [
+    { cardId: "item-taco", price: 35 }, { cardId: "item-elote", price: 55 },
+    { cardId: "item-chile", price: 160 }, { cardId: "trap-papel", price: 150 },
+  ],
+  tacos: [
+    { cardId: "item-taco", price: 30 }, { cardId: "item-elote", price: 50 },
+    { cardId: "item-agua", price: 25 },
+  ],
+};
 
 // ---------- Estado guardado ----------
 export type Leader = "deozz" | "danthe";
@@ -266,6 +331,9 @@ export interface SaveState {
   // Easter eggs descubiertos (opcional: las partidas guardadas antes de
   // este campo cargan igual, sin tocar nada de su progreso).
   secrets?: string[];
+  // Ciudad Ajolotepec (opcionales: las partidas de antes cargan igual,
+  // con la ciudad sin visitar y sin tocar monedas, cartas ni historia).
+  cityVisits?: number; cityWins?: number; cityBuys?: number;
 }
 export function newSave(): SaveState {
   return {
@@ -274,6 +342,7 @@ export function newSave(): SaveState {
     map: "pueblo", x: 21.5, y: 17.5, clock: 9 * 60, quality: "media", sound: true,
     leader: "deozz",
     startedAt: new Date().toISOString(), secrets: [],
+    cityVisits: 0, cityWins: 0, cityBuys: 0,
   };
 }
 export function cardStats(c: CardDef, level: number, evo = 0): { hp: number; atk: number; sp: number } {
@@ -295,28 +364,38 @@ export interface StoryMilestone {
 export const STORY_MILESTONES: StoryMilestone[] = [
   { id: "cap1", chapter: "Capítulo 1", name: "Llegada a Xochimilquito", req: 0, unlock: "Duelos fáciles: Lupita y Beto", desc: "Elige tu primer ajolote con Don Paco y gana tus primeras monedas." },
   { id: "cap2", chapter: "Capítulo 2", name: "Primera victoria", req: 1, unlock: "🌀 Fusión de Río", desc: "Vence a tu primer rival del pueblo." },
-  { id: "cap3", chapter: "Capítulo 3", name: "El despertar", req: 2, unlock: "✨ Evolución I (ajolotes nivel 3+)", desc: "Vence a 2 rivales: tus ajolotes pueden evolucionar por primera vez." },
+  { id: "cap3", chapter: "Capítulo 3", name: "El despertar", req: 2, unlock: "✨ Evolución I + 🚌 camión a la ciudad", desc: "Vence a 2 rivales: tus ajolotes evolucionan y ya pueden ir a Ciudad Ajolotepec." },
   { id: "cap4", chapter: "Capítulo 4", name: "Camino a la campeona", req: 4, unlock: "🌗 Fusión Sol y Luna", desc: "Vence a 4 rivales y Ximena aceptará tu reto." },
   { id: "cap5", chapter: "Capítulo 5", name: "Veteranos del pueblo", req: 6, unlock: "✨✨ Evolución II (ajolotes nivel 5)", desc: "Vence a 6 rivales: evolución completa desbloqueada." },
-  { id: "final", chapter: "Final", name: "Campeones de Xochimilquito", req: 99, unlock: "🏆 Modo libre + 🗿 Fusión Ancestral", desc: "Derrota a Ximena para terminar la historia y seguir sin límite." },
+  { id: "cap6", chapter: "Capítulo 6", name: "Liga de la ciudad", req: 9, unlock: "🏙️ Rivales fuertes de Ciudad Ajolotepec", desc: "Vence a 9 rivales en total: la liga de la ciudad ya los respeta." },
+  { id: "cap7", chapter: "Capítulo 7", name: "La gran final urbana", req: 11, unlock: "👑 Valentina acepta tu reto", desc: "Vence a 11 rivales: Valentina, campeona de la ciudad, los espera en la Arena." },
+  { id: "final", chapter: "Final", name: "Campeones de Xochimilquito", req: 99, unlock: "🏆 Modo libre + 🗿 Fusión Ancestral", desc: "Derrota a Ximena para terminar la historia del pueblo y seguir sin límite (la ciudad sigue abierta)." },
 ];
 export interface StoryProgress {
   beaten: number; chapter: StoryMilestone; next: StoryMilestone | null;
   fusionRio: boolean; evo1: boolean; fusionSol: boolean; evo2: boolean;
   freeMode: boolean; fusionAncestral: boolean;
+  cityBeaten: number; cityChampionBeaten: boolean;
 }
 export function storyProgress(s: { beatenRivals: string[]; championBeaten: boolean }): StoryProgress {
   const beaten = s.beatenRivals.filter((id) => id !== "campeona").length;
   const freeMode = s.championBeaten;
   let chapter = STORY_MILESTONES[0] as StoryMilestone;
   for (const m of STORY_MILESTONES) {
-    if (m.id === "final" ? freeMode : beaten >= m.req) chapter = m;
+    if (m.id !== "final" && beaten >= m.req) chapter = m;
+  }
+  // El Final del pueblo manda hasta que la liga de la ciudad toma la
+  // historia (Capítulo 6+): así la expansión se ve aunque ya seas campeón.
+  if (freeMode && beaten < 9) {
+    chapter = STORY_MILESTONES[STORY_MILESTONES.length - 1] as StoryMilestone;
   }
   const next = STORY_MILESTONES.find((m) => m.id === "final" ? !freeMode : beaten < m.req) ?? null;
   return {
     beaten, chapter, next,
     fusionRio: beaten >= 1, evo1: beaten >= 2, fusionSol: beaten >= 4, evo2: beaten >= 6,
     freeMode, fusionAncestral: freeMode,
+    cityBeaten: s.beatenRivals.filter((id) => CITY_RIVAL_IDS.includes(id)).length,
+    cityChampionBeaten: s.beatenRivals.includes("valentina"),
   };
 }
 export const FUSION_UNLOCK: Record<string, { key: "fusionRio" | "fusionSol" | "fusionAncestral"; label: string }> = {

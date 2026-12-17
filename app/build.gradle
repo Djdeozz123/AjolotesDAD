@@ -11,8 +11,8 @@ android {
         // Galaxy A10 y gama baja en general: Android 8.0 en adelante.
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
     }
 
     buildTypes {

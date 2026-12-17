@@ -1,7 +1,7 @@
 # Ajolotes de Deozz y Danthe — APK Android
 
 Juego de cartas por turnos con ajolotes mexicanos, protagonizado por
-Deozz y Danthe en un pueblo explorable. Esta es la versión **APK
+Deozz y Danthe en un pueblo explorable y Ciudad Ajolotepec (v1.2), con viaje en camión/metro, tiendas mexicanas, liga urbana y más historia. Esta es la versión **APK
 instalable y 100% offline** del juego: no necesita internet ni cuenta,
 y la partida se guarda en el propio teléfono.
 
@@ -31,7 +31,7 @@ La app es Java simple sin dependencias: solo el WebView del sistema.
 ## Cómo funciona por dentro
 
 - `app/src/main/assets/game/index.html` — **todo el juego en un solo
-  archivo** (JS + CSS incrustados, ~430 KB). Se abre desde assets, sin
+  archivo** (JS + CSS incrustados, ~494 KB). Se abre desde assets, sin
   red: el APK **no declara permiso INTERNET**.
 - `app/src/main/java/com/djdeozz/ajolotes/MainActivity.java` — WebView
   en pantalla completa horizontal (inmersivo, sin barra de título ni
@@ -80,7 +80,7 @@ gradle assembleDebug
 - Es un APK **debug** (firmado con la llave de depuración), suficiente
   para instalarlo y compartirlo entre ustedes. Para Play Store haría
   falta firma release, que no es el objetivo.
-- `applicationId`: `com.djdeozz.ajolotes`, versión 1.0 (versionCode 1).
+- `applicationId`: `com.djdeozz.ajolotes`, versión 1.2 (versionCode 3).
   Para publicar una actualización encima sin perder la partida, sube
   el `versionCode` en `app/build.gradle` y no cambies el
   `applicationId`.
